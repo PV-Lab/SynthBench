@@ -1,24 +1,25 @@
-# Ignore Python cache files
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+tests/Results/
 
-# Ignore environment files
-.env
-.env.*
+# Generated evaluation outputs and oxidation-state cache
+outputs/
+/output_data/*
+!/output_data/README.md
+mp_eval_*.csv
+mp_scale_*.pdf
+mp_scale_*.png
+confidence_intervals_MP_scale.csv
+ox_cache.json
 
-# Ignore virtual environments
-venv/
-.virtualenv/
+# Large regenerable MP structure/reference caches (kept locally, not in Git)
+data/mp_polymorph_cache/
+data/icsd_polymorph_reference_json_v2/
 
-# Ignore macOS system files
-.DS_Store
-
-# Ignore log files
-*.log
-
-# Ignore IDE specific files
-.idea/
-.vscode/
-*.sublime-workspace
-*.sublime-project
+# One-off 50-compound validation artifacts quarantined for review
+/review_unused/test_artifacts/mp_polymorph_test_50.parquet
+/review_unused/test_artifacts/mp_polymorph_cache_test_50/
+/review_unused/test_artifacts/icsd_polymorph_test_50/

@@ -1,0 +1,115 @@
+# LITmp_AlkPnX — alkali-pnictide-halide ICSD-positive ternaries from MP
+# Snapshot date: 2026-01-10
+# Selection criteria:
+#   1. nelements == 3 (ternary)
+#   2. icsd_positive_any == True (in ICSD)
+"#   3. A-site in {Li, Na, K, Rb, Cs}"
+"#   4. B-site in {Pb, Sn, Bi, Sb, In}"
+"#   5. X-site in {F, Cl, Br, I}"
+"#   6. Charge-balanced with A=+1, X=-1, and B from common oxidation states"
+# Pool size: 102 compounds
+# Reproducible: see build_LITmp_AlkPnX.py
+#
+formula,A_site,B_site,X_site,stoich_A,stoich_B,stoich_X,ox_A,ox_B,ox_X,mp_ids,icsd_ids,n_polymorphs,e_hull_min_eV
+Cs2PbCl6,Cs,Pb,Cl,2,1,6,1,4,-1,mp-23425,icsd-26713;icsd-29033,1,0.0000
+Cs2SnBr6,Cs,Sn,Br,2,1,6,1,4,-1,mp-641923,icsd-158957,1,0.0000
+Cs2SnCl6,Cs,Sn,Cl,2,1,6,1,4,-1,mp-608555,icsd-9023;icsd-26699;icsd-29030,1,0.0000
+Cs2SnR6,Cs,Sn,F,2,1,6,1,4,-1,mp-7297,icsd-281;icsd-291386;icsd-291392;icsd-291389,1,0.0000
+Cs2SnI6,Cs,Sn,I,2,1,6,1,4,-1,mp-27636,icsd-250743;icsd-22105,1,0.0000
+Cs3Bi2Br9,Cs,Bi,Br,3,2,9,1,3,-1,mp-27544;mp-680674,icsd-1142;icsd-96723,2,0.0000
+Cs3Bi2Cl9,Cs,Bi,Cl,3,2,9,1,3,-1,mp-1104268;mp-1204727,icsd-23349;icsd-2067,2,0.0000
+Cs3Bi2I9,Cs,Bi,I,3,2,9,1,3,-1,mp-624214;mp-669458,icsd-23124;icsd-1448;icsd-410726;icsd-411633,2,0.0000
+Cs3BiCl6,Cs,Bi,Cl,3,1,6,1,3,-1,mp-1112371;mp-570123,icsd-201982,2,0.0000
+Cs3In2Cl9,Cs,In,Cl,3,2,9,1,3,-1,mp-27172,icsd-2491,1,0.0000
+Cs3Sb2Br9,Cs,Sb,Br,3,2,9,1,3,-1,mp-579560,icsd-39824,1,0.0000
+Cs3Sb2Cl9,Cs,Sb,Cl,3,2,9,1,3,-1,mp-27629;mp-567196;mp-669473,icsd-22075;icsd-26039;icsd-2066,3,0.0000
+Cs3Sb2I9,Cs,Sb,I,3,2,9,1,3,-1,mp-23029;mp-541014,icsd-1447;icsd-84989;icsd-300002;icsd-39822;icsd-89695;icsd-84990,2,0.0000
+Cs4PbBr6,Cs,Pb,Br,4,1,6,1,2,-1,mp-23436,icsd-25124;icsd-162158,1,0.0000
+Cs4PbCl6,Cs,Pb,Cl,4,1,6,1,2,-1,mp-1190733,icsd-41382;icsd-35703;icsd-62351;icsd-25123,1,0.0000
+CsBi2Br7,Cs,Bi,Br,1,2,7,1,3,-1,mp-1105273,icsd-430595,1,0.0104
+CsBiR6,Cs,Bi,F,1,1,6,1,5,-1,mp-27422,icsd-15122,1,0.0000
+CsInI4,Cs,In,I,1,1,4,1,3,-1,mp-607987,icsd-36602,1,0.0000
+CsPb2Cl5,Cs,Pb,Cl,1,2,5,1,2,-1,mp-1097709;mp-984872,icsd-249888,2,0.0142
+CsPbBr3,Cs,Pb,Br,1,1,3,1,2,-1,mp-1014168;mp-1120725;mp-567629;mp-567681;mp-600089,icsd-97851;icsd-28312;icsd-181287;icsd-97852;icsd-29073;icsd-201285,5,0.0000
+CsPbCl3,Cs,Pb,Cl,1,1,3,1,2,-1,mp-1539667;mp-23037;mp-675022;mp-675524,icsd-181781;icsd-181780;icsd-29072;icsd-201250;icsd-181779;icsd-201251;icsd-181286,4,0.0000
+CsPbR3,Cs,Pb,F,1,1,3,1,2,-1,mp-20282;mp-5811,icsd-93438;icsd-290350;icsd-30739;icsd-290351;icsd-93439;icsd-290349,2,0.0000
+CsPbI3,Cs,Pb,I,1,1,3,1,2,-1,mp-1069538;mp-1120768;mp-540839,icsd-161481;icsd-181288;icsd-161480;icsd-250744;icsd-27979,3,0.0000
+CsSb2R11,Cs,Sb,F,1,2,11,1,5,-1,mp-556061,icsd-415751,1,0.0000
+CsSb2R7,Cs,Sb,F,1,2,7,1,3,-1,mp-1188510;mp-2762860;mp-556583;mp-561569,icsd-24741;icsd-14119;icsd-24741,4,0.0000
+CsSb3R16,Cs,Sb,F,1,3,16,1,5,-1,mp-683925,icsd-415750,1,0.0000
+CsSbR4,Cs,Sb,F,1,1,4,1,3,-1,mp-29296,icsd-201405,1,0.0000
+CsSbR6,Cs,Sb,F,1,1,6,1,5,-1,mp-9636,icsd-201886,1,0.0000
+CsSn2Br5,Cs,Sn,Br,1,2,5,1,2,-1,mp-23467,icsd-93792;icsd-151987,1,0.0259
+CsSn2Cl5,Cs,Sn,Cl,1,2,5,1,2,-1,mp-30164,icsd-93791,1,0.0000
+CsSnBr3,Cs,Sn,Br,1,1,3,1,2,-1,mp-1247749;mp-27214,icsd-4071,2,0.0000
+CsSnCl3,Cs,Sn,Cl,1,1,3,1,2,-1,mp-1070375;mp-27394,icsd-28082;icsd-14199,2,0.0000
+CsSnR3,Cs,Sn,F,1,1,3,1,2,-1,mp-1105915;mp-2758979;mp-998298;mp-998457,icsd-236903,4,0.0000
+CsSnI3,Cs,Sn,I,1,1,3,1,2,-1,mp-27381;mp-568570;mp-614013;mp-616378,icsd-14070;icsd-262927;icsd-69996;icsd-262924;icsd-69997;icsd-69995;icsd-262925,4,0.0000
+K2BiR5,K,Bi,F,2,1,5,1,3,-1,mp-561290,icsd-418777,1,0.0000
+K2SbCl5,K,Sb,Cl,2,1,5,1,3,-1,mp-27241,icsd-6059,1,0.0000
+K2SbR5,K,Sb,F,2,1,5,1,3,-1,mp-1205394;mp-1205479;mp-3379;mp-613518;mp-613569;mp-649747,icsd-39634;icsd-39632;icsd-39630;icsd-24742;icsd-39633,6,0.0000
+K2SnBr6,K,Sn,Br,2,1,6,1,4,-1,mp-568333;mp-574040;mp-707190,icsd-158955;icsd-35557,3,0.0000
+K2SnCl6,K,Sn,Cl,2,1,6,1,4,-1,mp-23499;mp-570173;mp-571453,icsd-1668;icsd-604;icsd-6058;icsd-23991;icsd-26111;icsd-1669;icsd-1670,3,0.0000
+K3InCl6,K,In,Cl,3,1,6,1,3,-1,mp-1111173;mp-569132,icsd-172564,2,0.0000
+K3InR6,K,In,F,3,1,6,1,3,-1,mp-1111489;mp-1197644;mp-27526,icsd-19069,3,0.0000
+K5In3R14,K,In,F,5,3,14,1,3,-1,mp-1196816,icsd-248085,1,0.0000
+KBiR4,K,Bi,F,1,1,4,1,3,-1,mp-581857;mp-676778,icsd-63166,2,0.0413
+KBiR6,K,Bi,F,1,1,6,1,5,-1,mp-1106389;mp-504669;mp-557724,icsd-25025;icsd-25024,3,0.0000
+KIn2R7,K,In,F,1,2,7,1,3,-1,mp-2212275;mp-27599,icsd-1307,2,0.0000
+KInBr4,K,In,Br,1,1,4,1,3,-1,mp-22932,icsd-47141;icsd-409063,1,0.0000
+KPb2Br5,K,Pb,Br,1,2,5,1,2,-1,mp-31508,icsd-250266,1,0.0002
+KPb2Cl5,K,Pb,Cl,1,2,5,1,2,-1,mp-607267;mp-674993,icsd-157073;icsd-184282;icsd-250265;icsd-416431;icsd-416430,2,0.0000
+KSb2R7,K,Sb,F,1,2,7,1,3,-1,mp-27389,icsd-14118,1,0.0000
+KSb4R13,K,Sb,F,1,4,13,1,3,-1,mp-27211;mp-560043,icsd-4049;icsd-24740,2,0.0000
+KSbR4,K,Sb,F,1,1,4,1,3,-1,mp-5079,icsd-24743;icsd-200572,1,0.0000
+KSbR6,K,Sb,F,1,1,6,1,5,-1,mp-541908;mp-556888,icsd-76653;icsd-76422;icsd-42509,2,0.0000
+KSn2Br5,K,Sn,Br,1,2,5,1,2,-1,mp-23541,icsd-152007;icsd-152008;icsd-151983;icsd-152006;icsd-152005,1,0.0197
+KSn2Cl5,K,Sn,Cl,1,2,5,1,2,-1,mp-23539,icsd-152002;icsd-152003;icsd-152004;icsd-152001;icsd-151982,1,0.0000
+KSn2I5,K,Sn,I,1,2,5,1,2,-1,mp-23534,icsd-152011;icsd-152009;icsd-152012;icsd-152010;icsd-151984,1,0.0199
+KSnR3,K,Sn,F,1,1,3,1,2,-1,mp-28774,icsd-72472,1,0.0000
+LiBiR4,Li,Bi,F,1,1,4,1,3,-1,mp-28567,icsd-65404,1,0.0000
+LiBiR6,Li,Bi,F,1,1,6,1,5,-1,mp-27419,icsd-15119,1,0.0000
+LiInR4,Li,In,F,1,1,4,1,3,-1,mp-8892,icsd-66693,1,0.0000
+LiInI4,Li,In,I,1,1,4,1,3,-1,mp-541001,icsd-36599,1,0.0000
+LiSb2R7,Li,Sb,F,1,2,7,1,3,-1,mp-1195657,icsd-428176,1,0.0000
+LiSbR4,Li,Sb,F,1,1,4,1,3,-1,mp-1190441;mp-760014,icsd-428177,2,0.0010
+LiSbR6,Li,Sb,F,1,1,6,1,5,-1,mp-3980,icsd-23924;icsd-61272,1,0.0000
+Na2SbR5,Na,Sb,F,2,1,5,1,3,-1,mp-27936,icsd-28061,1,0.0000
+Na2SnR6,Na,Sn,F,2,1,6,1,4,-1,mp-8081,icsd-68980,1,0.0000
+Na3InCl6,Na,In,Cl,3,1,6,1,3,-1,mp-1110792;mp-23503,icsd-154093;icsd-154092,2,0.0000
+Na3Sb5R18,Na,Sb,F,3,5,18,1,3,-1,mp-28286,icsd-60000,1,0.0082
+Na4Sn3R10,Na,Sn,F,4,3,10,1,2,-1,mp-27310,icsd-9891,1,0.0000
+NaBiR6,Na,Bi,F,1,1,6,1,5,-1,mp-27420,icsd-15120,1,0.0000
+NaInBr4,Na,In,Br,1,1,4,1,3,-1,mp-28569,icsd-65462,1,0.0069
+NaInI4,Na,In,I,1,1,4,1,3,-1,mp-28570,icsd-65463,1,0.0000
+NaSb3R10,Na,Sb,F,1,3,10,1,3,-1,mp-27573,icsd-1968,1,0.0000
+NaSbCl6,Na,Sb,Cl,1,1,6,1,5,-1,mp-28177,icsd-36517,1,0.0000
+NaSbR4,Na,Sb,F,1,1,4,1,3,-1,mp-2213280;mp-29269,icsd-200573;icsd-200573;icsd-24750,2,0.0000
+NaSbR6,Na,Sb,F,1,1,6,1,5,-1,mp-1200829;mp-2767514;mp-5955,icsd-25538;icsd-25538;icsd-77919;icsd-16640;icsd-56251,3,0.0000
+NaSn2Cl5,Na,Sn,Cl,1,2,5,1,2,-1,mp-28947,icsd-79406,1,0.0000
+NaSn2R5,Na,Sn,F,1,2,5,1,2,-1,mp-13599,icsd-14136,1,0.0000
+Rb2In3R11,Rb,In,F,2,3,11,1,3,-1,mp-1202988;mp-554576,icsd-1520;icsd-1520,2,0.0000
+Rb2PbCl6,Rb,Pb,Cl,2,1,6,1,4,-1,mp-23475,icsd-26712;icsd-29029,1,0.0000
+Rb2SnBr6,Rb,Sn,Br,2,1,6,1,4,-1,mp-569028,icsd-158956,1,0.0000
+Rb2SnCl6,Rb,Sn,Cl,2,1,6,1,4,-1,mp-23059,icsd-65060;icsd-65059;icsd-9022;icsd-29026;icsd-26698,1,0.0000
+Rb2SnI6,Rb,Sn,I,2,1,6,1,4,-1,mp-27635,icsd-22104,1,0.0148
+Rb3Bi2Br9,Rb,Bi,Br,3,2,9,1,3,-1,mp-1195363,icsd-431320,1,0.0000
+Rb3Bi2I9,Rb,Bi,I,3,2,9,1,3,-1,mp-1120726;mp-1194786;mp-1195034;mp-29895,icsd-430179;icsd-431321;icsd-90170,4,0.0000
+Rb3BiBr6,Rb,Bi,Br,3,1,6,1,3,-1,mp-1114108;mp-27147,icsd-2253,2,0.0000
+Rb3PbCl5,Rb,Pb,Cl,3,1,5,1,2,-1,mp-29883,icsd-89570,1,0.0060
+Rb3Sb2Br9,Rb,Sb,Br,3,2,9,1,3,-1,mp-1194576;mp-28222,icsd-431322;icsd-39823,2,0.0000
+Rb3Sb2I9,Rb,Sb,I,3,2,9,1,3,-1,mp-1195452;mp-1209693,icsd-431323,2,0.0000
+Rb4PbBr6,Rb,Pb,Br,4,1,6,1,2,-1,mp-28564,icsd-65300,1,0.0000
+RbBi2Br7,Rb,Bi,Br,1,2,7,1,3,-1,mp-1105176,icsd-430594,1,0.0188
+RbBiR4,Rb,Bi,F,1,1,4,1,3,-1,mp-615746;mp-675881,icsd-63167,2,0.0558
+RbBiR6,Rb,Bi,F,1,1,6,1,5,-1,mp-27421,icsd-15121,1,0.0000
+RbIn3R10,Rb,In,F,1,3,10,1,3,-1,mp-1179709;mp-560381,icsd-200052,2,0.0058
+RbInI4,Rb,In,I,1,1,4,1,3,-1,mp-28198,icsd-36601,1,0.0000
+RbPb2Br5,Rb,Pb,Br,1,2,5,1,2,-1,mp-23043,icsd-151990;icsd-26663,1,0.0080
+RbPbR3,Rb,Pb,F,1,1,3,1,2,-1,mp-1173075;mp-1179717;mp-1540546;mp-21043;mp-2767545;mp-605350;mp-674508,icsd-49591,7,0.0000
+RbPbI3,Rb,Pb,I,1,1,3,1,2,-1,mp-23517,icsd-161482;icsd-6067;icsd-161483,1,0.0000
+RbSb2R7,Rb,Sb,F,1,2,7,1,3,-1,mp-557260,icsd-200574,1,0.0000
+RbSbR6,Rb,Sb,F,1,1,6,1,5,-1,mp-9821,icsd-408071,1,0.0000
+RbSn2Br5,Rb,Sn,Br,1,2,5,1,2,-1,mp-567780,icsd-151989,1,0.0112
+RbSnR3,Rb,Sn,F,1,1,3,1,2,-1,mp-1198796;mp-998193;mp-998620,icsd-236902,3,0.0000
+RbSnI3,Rb,Sn,I,1,1,3,1,2,-1,mp-29405,icsd-400934,1,0.0000

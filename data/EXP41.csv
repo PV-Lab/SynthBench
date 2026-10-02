@@ -1,0 +1,42 @@
+fig,composition,stoich_A,stoich_B,stoich_X,charges,mp_id,icsd_ids,outcome
+Fig 1,CsPbBr3,1,1,3,"[[1],[2],[-1]]",mp-567629,[97851],Mixed phase
+Fig 2,Cs3PbBr5,3,1,5,"[[1],[2],[-1]]",[],[],Did not form
+Fig 3,Cs3Pb4Br11,3,4,11,"[[1],[2],[-1]]",[],[],Did not form
+Fig 4,Cs2Pb3Br8,2,3,8,"[[1],[2],[-1]]",[],[],Did not form
+Fig 5,CsPb2Br5,1,2,5,"[[1],[2],[-1]]",mp-1238811,[],Pure phase
+Fig 6,Cs4PbBr6,4,1,6,"[[1],[2],[-1]]",mp-23436,"[25124, 162158]",Did not form
+Fig 7,Cs2Pb5Br12,2,5,12,"[[1],[2],[-1]]",[],[],Did not form
+Fig 8,Cs5Bi2Br11,5,2,11,"[[1],[3],[-1]]",[],[],Did not form
+Fig 9,Cs4Bi3Br13,4,3,13,"[[1],[3],[-1]]",[],[],Did not form
+Fig 10,Cs3Bi2Br9,3,2,9,"[[1],[3],[-1]]",mp-27544,[1142],Pure phase
+Fig 11,CsBi2Br7,1,2,7,"[[1],[3],[-1]]",mp-1105273,[430595],Did not form
+Fig 12,Cs2Bi3Br11,2,3,11,"[[1],[3],[-1]]",[],[],Did not form
+Fig 13,Cs3BiBr6,3,1,6,"[[1],[3],[-1]]",mp-1112980,[],Did not form
+Fig 14,Cs2BiBr5,2,1,5,"[[1],[3],[-1]]",[],[],Did not form
+Fig 15,Cs4Sb3Br13,4,3,13,"[[1],[3],[-1]]",[],[],Did not form
+Fig 16,Cs2SbBr5,2,1,5,"[[1],[3],[-1]]",[],[],Did not form
+Fig 17,Cs3Sb2Br9,3,2,9,"[[1],[3],[-1]]",mp-579560,[39824],Pure phase
+Fig 18,Rb2Pb3Br8,2,3,8,"[[1],[2],[-1]]",[],[],Did not form
+Fig 19,Rb2Pb5Br12,2,5,12,"[[1],[2],[-1]]",[],[],Did not form
+Fig 20,Rb2PbBr4,2,1,4,"[[1],[2],[-1]]",[],[],Did not form
+Fig 21,Rb3Pb2Br7,3,2,7,"[[1],[2],[-1]]",[],[],Did not form
+Fig 22,Rb3Pb4Br11,3,4,11,"[[1],[2],[-1]]",[],[],Did not form
+Fig 23,Rb3PbBr5,3,1,5,"[[1],[2],[-1]]",[],[],Did not form
+Fig 24,Rb4Pb3Br10,4,3,10,"[[1],[2],[-1]]",[],[],Did not form
+Fig 25,Rb5Pb2Br9,5,2,9,"[[1],[2],[-1]]",[],[],Did not form
+Fig 26,Rb5Pb3Br11,5,3,11,"[[1],[2],[-1]]",[],[],Did not form
+Fig 27,Rb7Pb2Br11,7,2,11,"[[1],[2],[-1]]",[],[],Did not form
+Fig 28,RbPb2Br5,1,2,5,"[[1],[2],[-1]]",mp-23043,"[26663, 151990]",Pure phase
+Fig 29,RbPbBr3,1,1,3,"[[1],[2],[-1]]",mp-998176,[],Did not form
+Fig 30,Rb2Bi3Br11,2,3,11,"[[1],[3],[-1]]",[],[],Did not form
+Fig 31,Rb5Bi2Br11,5,2,11,"[[1],[3],[-1]]",[],[],Did not form
+Fig 32,Rb2BiBr5,2,1,5,"[[1],[3],[-1]]",[],[],Did not form
+Fig 33,Rb3Bi2Br9,3,2,9,"[[1],[3],[-1]]",mp-1195363,[431320],Pure phase
+Fig 34,Rb3BiBr6,3,1,6,"[[1],[3],[-1]]",mp-1114493,[2253],Pure phase
+Fig 35,RbBi2Br7,1,2,7,"[[1],[3],[-1]]",mp-1105176,[430594],Pure phase
+Fig 36,RbBiBr4,1,1,4,"[[1],[3],[-1]]",[],[],Did not form
+Fig 37,Rb4Sb3Br13,4,3,13,"[[1],[3],[-1]]",[],[],Did not form
+Fig 38,Rb5Sb2Br11,5,2,11,"[[1],[3],[-1]]",[],[],Did not form
+Fig 39,Rb2SbBr5,2,1,5,"[[1],[3],[-1]]",[],[],Did not form
+Fig 40,Rb3Sb2Br9,3,2,9,"[[1],[3],[-1]]",mp-1194576,[431322],Pure phase
+Fig 41,Rb3SbBr6,3,1,6,"[[1],[3],[-1]]",mp-1114502,[],Pure phase
