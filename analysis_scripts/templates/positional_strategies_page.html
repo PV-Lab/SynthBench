@@ -1,0 +1,489 @@
+<title>SynthBench Reference Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; explorer first, then charts drawn as inline SVG from the embedded data. */
+:root {
+  --bg: #f2f4f6; --surface: #ffffff; --ink: #17202a; --muted: #586572; --rule: #d4dae0; --band: #edf0f3;
+  --accent: #1f5f86;
+  --s4: #2f5f98; --s5: #b8641b;
+  --r2: #0072B2; --r3: #E69F00; --hull: #2E9E44; --hr3: #CC79A7;
+  --ok: #1b7f4b; --no: #b8432f; --na: #8b96a1;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161c; --surface: #18212a; --ink: #e5eaef; --muted: #9aa6b2; --rule: #2b3640; --band: #1d2731;
+    --accent: #84bde0; --s4: #7fa9e0; --s5: #e8a062; --r2: #56a6e0; --r3: #f2b544; --hull: #5cc874; --hr3: #e29ac4;
+    --ok: #5cc98c; --no: #ec8a76; --na: #7d8893; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #18212a; --ink: #e5eaef; --muted: #9aa6b2; --rule: #2b3640; --band: #1d2731;
+  --accent: #84bde0; --s4: #7fa9e0; --s5: #e8a062; --r2: #56a6e0; --r3: #f2b544; --hull: #5cc874; --hr3: #e29ac4;
+  --ok: #5cc98c; --no: #ec8a76; --na: #7d8893; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 20px; padding-block: 34px 64px; display: grid; gap: 44px; }
+header { display: grid; gap: 8px; max-width: 82ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(28px, 4vw, 38px)/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 23px/1.2 var(--display); margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 600 17px/1.25 var(--display); margin: 0 0 6px; }
+.sub { color: var(--muted); max-width: 82ch; margin: 0 0 14px; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 16px; }
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.secno { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-bottom: 12px; }
+.controls label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+select, input[type=search] { font: 15px var(--body); padding: 7px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); min-width: 0; }
+select { min-width: 220px; }
+input[type=search] { font-family: var(--mono); width: min(260px, 100%); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; max-height: 128px; overflow-y: auto; padding: 2px; }
+.tabs button, .chips button { font: 13px var(--mono); padding: 4px 9px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; max-height: 150px; overflow-y: auto; padding: 2px; }
+.chips button { border-radius: 999px; }
+.chips button.y { border-color: var(--ok); }
+.chips button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; overflow-x: auto; min-width: 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 11px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--bg); white-space: nowrap; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.same { color: var(--muted); }
+.pill { display: inline-block; font: 500 12px/1.6 var(--mono); padding: 0 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.no { color: var(--no); } .pill.na { color: var(--na); }
+.refs { font-family: var(--mono); font-size: 13px; }
+.empty { color: var(--muted); font-size: 14px; }
+.dhead { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin-bottom: 10px; }
+.dhead .f { font: 600 22px var(--mono); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+svg text { fill: var(--ink); font-family: var(--body); }
+svg .muted { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 10px; align-items: center; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 11px; height: 11px; display: inline-block; border-radius: 50%; }
+.sw.d { border-radius: 1px; transform: rotate(45deg) scale(.85); }
+.callout { border-left: 3px solid var(--accent); padding: 6px 0 6px 14px; max-width: 90ch; display: grid; gap: 6px; margin-bottom: 14px; }
+.callout b { font-weight: 600; }
+
+.flow { display: grid; justify-items: center; gap: 0; max-width: 900px; margin: 0 auto; }
+.fstep { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; width: min(520px, 100%); }
+.fstep > div { display: grid; gap: 2px; min-width: 0; }
+.fstep b { font: 600 15px/1.2 var(--display); }
+.fstep span { font-size: 13px; color: var(--muted); }
+.fstep code, .ex span { font: 13px var(--mono); color: var(--ink); }
+.fno { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--surface) !important; font: 600 12px/22px var(--mono) !important; text-align: center; }
+.fstep.s4 { border: 2px solid var(--s4); } .fstep.s5 { border: 2px solid var(--s5); }
+.fstep.s4 .fno { background: var(--s4); } .fstep.s5 .fno { background: var(--s5); }
+.fstep.end { border-color: var(--ok); }
+.fsplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; width: 100%; }
+.fsplit .fstep { width: auto; }
+.farrow { width: 2px; height: 18px; background: var(--muted); position: relative; margin: 2px 0 6px; }
+.farrow::after { content: ""; position: absolute; left: -4px; bottom: -6px; border: 5px solid transparent; border-top-color: var(--muted); }
+.ffilters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; width: 100%; }
+@media (max-width: 700px) { .fsplit, .ffilters { grid-template-columns: 1fr; } }
+.fcard { background: var(--surface); border: 1px solid var(--rule); border-top: 4px solid var(--r2); border-radius: 6px; padding: 10px 14px; display: grid; gap: 6px; min-width: 0; }
+.fcard.r3 { border-top-color: var(--r3); }
+.fcard b { font: 600 15px/1.2 var(--display); }
+.fcard ul { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 2px; }
+.fcard em { font-style: normal; font-weight: 600; }
+.ex { display: grid; gap: 1px; background: var(--bg); border-radius: 4px; padding: 6px 8px; }
+.ex .pass { color: var(--ok); font-weight: 500; } .ex .fail { color: var(--no); font-weight: 500; }
+.expa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .expa { grid-template-columns: 1fr; } }
+.heat { display: grid; grid-template-columns: minmax(110px, auto) repeat(6, minmax(40px, 1fr)); gap: 3px; font-size: 13px; min-width: 460px; }
+.heat .h { font: 500 12px var(--mono); color: var(--muted); text-align: center; padding: 4px 0; }
+.heat .h.grp { grid-column: span 3; border-bottom: 2px solid currentColor; }
+.heat .f { font-family: var(--mono); padding: 4px 6px; text-align: right; white-space: nowrap; }
+.heat .c { min-height: 26px; border-radius: 2px; }
+.heat .c.p { background: var(--ok); } .heat .c.x { background: var(--no); }
+.grid41 { display: grid; grid-template-columns: minmax(110px, auto) repeat(6, minmax(34px, 1fr)); gap: 2px; font-size: 12px; min-width: 520px; }
+.grid41 .h { font: 500 11px var(--mono); color: var(--muted); text-align: center; padding: 4px 0; }
+.grid41 .h.l { text-align: left; }
+.grid41 .f { font-family: var(--mono); padding: 3px 4px; white-space: nowrap; }
+.grid41 .c { border-radius: 2px; min-height: 20px; }
+.c.tp { background: var(--ok); } .c.fn { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); border: 1px solid var(--ok); }
+.c.fp { background: var(--no); } .c.tn { background: color-mix(in srgb, var(--no) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--no) 50%, var(--surface)); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SynthBench · Materials Project ternaries</div>
+    <h1>Which known compounds support each candidate?</h1>
+    <p class="lede">R1–R3 judge a candidate by comparing it with known (ICSD) compounds of the same stoichiometry. Strategy 4 looks for those references within the candidate's chemistry class; strategy 5 looks across all ICSD compounds. Everything else is identical. <span id="intro-n"></span></p>
+  </header>
+
+  <section>
+    <span class="secno">Section 1</span>
+    <h2>Compound explorer</h2>
+    <p class="sub">Pick a chemistry class, a stoichiometry (counts in pymatgen element order) and a compound. Compounds in ICSD are marked ✓.</p>
+    <div class="controls">
+      <label for="cls">Chemistry class<select id="cls"></select></label>
+      <label for="st">Stoichiometry<select id="st"></select></label>
+      <label for="cmp">Compound<select id="cmp"></select></label>
+      <label for="q">Or search a formula<input id="q" type="search" placeholder="e.g. CsPbBr3" autocomplete="off"></label>
+    </div>
+    <div id="detail"></div>
+  </section>
+
+  <section>
+    <span class="secno">Section 2</span>
+    <h2>Performance by chemistry class</h2>
+    <div class="callout" id="diff-callout"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--r2)"></i>R2 ionic radii</span>
+      <span><i class="sw" style="background:var(--r3)"></i>R3 electronegativity</span>
+      <span><i class="sw" style="background:var(--hull)"></i>on-hull</span>
+      <span><i class="sw d" style="background:var(--hr3)"></i>on-hull + R3</span>
+      <span>bars: bootstrap 95% interval · dotted line: chance (enrichment 1)</span>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Strategy 4 · references from the same class</h3><svg id="pc4" role="img" aria-label="Strategy 4 enrichment by class"></svg></div>
+      <div class="panel"><h3>Strategy 5 · references from all ICSD compounds</h3><svg id="pc5" role="img" aria-label="Strategy 5 enrichment by class"></svg></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="secno">Section 3</span>
+    <h2>Rules</h2>
+    <p class="sub">Every step is shared except the reference pool, where the two strategies split. Example candidate: CsPbBr<sub>3</sub>.</p>
+    <div class="flow">
+      <div class="fstep"><span class="fno">1</span><div><b>Read the compound</b><span>pymatgen element order, never changed</span><code>Cs · Pb · Br &nbsp; 1 : 1 : 3</code></div></div>
+      <div class="farrow"></div>
+      <div class="fstep"><span class="fno">2</span><div><b>Oxidation states</b><span>pymatgen guess; must be unambiguous integers</span><code>+1 · +2 · −1</code></div></div>
+      <div class="farrow"></div>
+      <div class="fstep"><span class="fno">3</span><div><b>Chemistry class</b><span>from the negatively charged element(s)</span><code>Br⁻ → halide</code></div></div>
+      <div class="farrow"></div>
+      <div class="fsplit">
+        <div class="fstep s4"><span class="fno">4</span><div><b>Strategy 4 · reference pool</b><span>ICSD compounds in the same class</span><code>ICSD halides</code></div></div>
+        <div class="fstep s5"><span class="fno">4</span><div><b>Strategy 5 · reference pool</b><span>all ICSD compounds</span><code>every ICSD compound</code></div></div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fstep"><span class="fno">5</span><div><b>Same ordered stoichiometry</b><span>R1 passes if one exists (own formula excluded)</span><code>1 : 1 : 3 → RbPbBr₃, CsSnBr₃, RbPbCl₃, …</code></div></div>
+      <div class="farrow"></div>
+      <div class="ffilters">
+        <div class="fcard r2"><b>R2 · ionic radii</b>
+          <ul><li>reference must have the <em>same charge at every position</em></li><li>candidate takes the reference's CN per position (nearest tabulated CN)</li><li>each polymorph is a separate reference; needs a CN at every position</li></ul>
+          <div class="ex"><span>RbPbBr₃ (CN 8 · 6 · 2)</span><span>Cs⁺ 1.74 vs Rb⁺ 1.61 Å → 8.1%</span><span>Pb²⁺ 1.19 vs 1.19 → 0%</span><span>Br⁻ 1.96 vs 1.96 → 0%</span><span class="pass">all ≤ 10% → match</span></div></div>
+        <div class="fcard r3"><b>R3 · electronegativity</b>
+          <ul><li>charges may differ</li><li>Pauling electronegativity per position</li></ul>
+          <div class="ex"><span>CsSnBr₃</span><span>Cs 0.79 vs 0.79 → 0%</span><span>Pb 2.33 vs Sn 1.96 → 18.9%</span><span class="fail">one position &gt; 10% → no match</span></div></div>
+      </div>
+      <div class="farrow"></div>
+      <div class="fstep end"><span class="fno">6</span><div><b>Pass</b><span>each filter passes if at least one reference matches all three positions within 10%. The candidate's own formula is never a reference.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="secno">Section 4</span>
+    <h2>Overall performance</h2>
+    <p class="sub" id="overall-sub"></p>
+    <div class="panel"><svg id="overall" role="img" aria-label="Precision and recall of each selection, strategy 4"></svg></div>
+  </section>
+
+  <section>
+    <span class="secno">Section 5</span>
+    <h2>Experimental retrospective</h2>
+    <p class="sub">The 41 synthesised compositions (10 formed, 31 did not), all halides, evaluated with strategy 4: R1–R3 against ICSD halides with the same ordered stoichiometry, each compound's own formula left out. R4 (octahedral factor), R5 (Goldschmidt) and R6 (Bartel τ) use fixed thresholds and no references, so they are evaluated as in the original retrospective. Selections that agree on every compound share a row.</p>
+    <h3>a · Outcome of individual and combined filters</h3>
+    <div class="legend">
+      <span><i class="sw" style="background:#1B7F4B;border-radius:2px"></i>True positive</span>
+      <span><i class="sw" style="background:#C1443C;border-radius:2px"></i>False negative</span>
+      <span><i class="sw" style="background:#A8D5BA;border-radius:2px"></i>True negative</span>
+      <span><i class="sw" style="background:#E8A33D;border-radius:2px"></i>False positive</span>
+    </div>
+    <div class="panel"><svg id="bars4" role="img" aria-label="Outcomes of each filter on the experimental compounds"></svg></div>
+    <div class="expa" style="margin-top:18px">
+      <div><h3>b · Precision and recall</h3><div class="panel"><svg id="expr" role="img" aria-label="Precision and recall of the experimental retrospective"></svg></div></div>
+      <div><h3>c · Synthesised compounds: pass or fail</h3><div class="panel"><div class="heat" id="heat"></div>
+        <div class="legend" style="margin-top:10px"><span><i class="sw" style="background:var(--ok);border-radius:2px"></i>passed (true positive)</span><span><i class="sw" style="background:var(--no);border-radius:2px"></i>rejected (false negative)</span><span>hover R1–R3 cells for the closest reference</span></div></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+window.__DATA = /*DATA_JSON*/null;
+</script>
+<script>
+(function () {
+  var D = window.__DATA;
+  if (!D) { document.getElementById("intro-n").textContent = "Data missing."; return; }
+  var NS = "http://www.w3.org/2000/svg", CAP = "∩";
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(parent, x, y, s, attrs) { var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent); t.textContent = s; return t; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function f3(x) { return x == null ? "–" : x.toFixed(3); }
+  function f2(x) { return x == null ? "–" : x.toFixed(2); }
+  function pct(x) { return x == null ? "–" : (100 * x).toFixed(1) + "%"; }
+  function pill(v) { return v == null ? '<span class="pill na">n/a</span>' : (v ? '<span class="pill ok">pass</span>' : '<span class="pill no">fail</span>'); }
+  function shape(g, x, y, r, color, diamond) {
+    if (diamond) return el("path", { d: "M" + x + " " + (y - r * 1.3) + "L" + (x + r * 1.3) + " " + y + "L" + x + " " + (y + r * 1.3) + "L" + (x - r * 1.3) + " " + y + "Z", fill: color, stroke: "var(--surface)", "stroke-width": 1 }, g);
+    return el("circle", { cx: x, cy: y, r: r, fill: color, stroke: "var(--surface)", "stroke-width": 1 }, g);
+  }
+
+  document.getElementById("intro-n").textContent = D.n.toLocaleString() + " compounds were evaluated, " + D.n_icsd.toLocaleString() + " of them in ICSD.";
+
+  // ---------------- Section 1: explorer ----------------
+  var byClass = {}, byF = {};
+  D.explorer.forEach(function (e) { (byClass[e.c] = byClass[e.c] || []).push(e); byF[e.f.toLowerCase()] = e; });
+  var clsSel = document.getElementById("cls"), stSel = document.getElementById("st"), cmpSel = document.getElementById("cmp"), detail = document.getElementById("detail"), q = document.getElementById("q");
+  D.classes.forEach(function (c) { var o = document.createElement("option"); o.value = c[0]; o.textContent = c[0] + " (" + c[1].toLocaleString() + ")"; clsSel.appendChild(o); });
+  function stoichLabel(e) {
+    var els = e.el.split("-"), n = e.st.split("-");
+    return els.map(function (x, i) { return "<span>" + esc(x) + "<sub>" + (n[i] === "1" ? "" : n[i]) + "</sub></span>"; }).join("");
+  }
+  var groups = {};
+  function fill(sel, items) {
+    sel.innerHTML = "";
+    items.forEach(function (it) { var o = document.createElement("option"); o.value = it[0]; o.textContent = it[1]; sel.appendChild(o); });
+  }
+  function showClass(cls, keepF) {
+    clsSel.value = cls;
+    groups = {};
+    byClass[cls].forEach(function (e) { (groups[e.st] = groups[e.st] || []).push(e); });
+    var keys = Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length || (a < b ? -1 : 1); });
+    fill(stSel, keys.map(function (k) { return [k, k.replace(/-/g, " : ") + "  (" + groups[k].length + ")"]; }));
+    showStoich(keepF ? byF[keepF.toLowerCase()].st : keys[0], keepF);
+  }
+  function showStoich(k, keepF) {
+    stSel.value = k;
+    var list = (groups[k] || []).slice().sort(function (a, b) { return b.y - a.y || (a.f < b.f ? -1 : 1); });
+    fill(cmpSel, list.map(function (e) { return [e.f, e.f + (e.y ? "  ✓" : "")]; }));
+    var e = keepF ? byF[keepF.toLowerCase()] : list[0];
+    if (e) cmpSel.value = e.f;
+    show(e);
+  }
+  function refCell(m) {
+    if (m.p == null) return '<span class="empty">not evaluated (no Shannon radius)</span>';
+    var s = m.n + " compared · " + m.k + " support";
+    if (m.c) s += "<br>closest: " + esc(m.c) + " (" + m.s.toFixed(1) + "%)";
+    if (m.t.length) s += "<br>top: " + m.t.map(function (r) { return esc(r[0]) + " (" + r[1].toFixed(1) + "%)"; }).join(", ");
+    return s;
+  }
+  function show(e) {
+    if (!e) { detail.innerHTML = ""; return; }
+    var h = '<div class="dhead"><span class="f">' + esc(e.f) + "</span><span>" + esc(e.c) + '</span><span class="mono">positions ' + stoichLabel(e) + " · charges " + esc(e.q) + "</span><span>" + (e.y ? '<span class="pill ok">in ICSD</span>' : '<span class="pill na">not in ICSD</span>') + '</span><span class="mono">E<sub>hull</sub> ' + Math.round(e.h * 1000) + " meV/atom</span></div>";
+    h += '<div class="tbl"><table><thead><tr><th>Strategy</th><th>R1</th><th>R2</th><th>R2 references</th><th>R3</th><th>R3 references</th></tr></thead><tbody>';
+    [["s4", "4 · same class"], ["s5", "5 · all ICSD"]].forEach(function (p) {
+      var d = e[p[0]];
+      h += "<tr><td><b>" + p[1] + "</b></td><td>" + pill(d.r1) + '<br><span class="empty">' + d.n1 + " with this stoichiometry</span></td><td>" + pill(d.R2.p) + '</td><td class="refs">' + refCell(d.R2) + "</td><td>" + pill(d.R3.p) + '</td><td class="refs">' + refCell(d.R3) + "</td></tr>";
+    });
+    h += '</tbody></table></div><p class="empty" style="margin-top:8px">Percentages are the largest of the three position differences for that reference. A reference supports a pass at ≤ 10%.</p>';
+    detail.innerHTML = h;
+  }
+  clsSel.addEventListener("change", function () { q.value = ""; showClass(clsSel.value); });
+  stSel.addEventListener("change", function () { q.value = ""; showStoich(stSel.value); });
+  cmpSel.addEventListener("change", function () { q.value = ""; show(byF[cmpSel.value.toLowerCase()]); });
+  q.addEventListener("input", function () {
+    var e = byF[q.value.trim().toLowerCase()];
+    if (e) showClass(e.c, e.f);
+  });
+  if (byF["cspbbr3"]) showClass("halide", "CsPbBr3"); else showClass(D.classes[0][0]);
+
+  // ---------------- Section 2: per-class side by side ----------------
+  var SER = [["R2", "var(--r2)", false], ["R3", "var(--r3)", false], ["on-hull", "var(--hull)", false], ["on-hull + R3", "var(--hr3)", true]];
+  function classChart(svg, k) {
+    var W = Math.max(440, svg.parentNode.clientWidth - 28), left = 150, right = 14, top = 10, rowH = 34;
+    var rows = D.classes, H = top + rows.length * rowH + 40;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    var mn = 0.5, mx = 6, lo = Math.log(mn), hi = Math.log(mx);
+    function X(v) { return left + (Math.log(Math.min(Math.max(v, mn), mx)) - lo) / (hi - lo) * (W - left - right); }
+    rows.forEach(function (r, i) { if (i % 2) el("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, fill: "var(--band)" }, svg); });
+    [0.5, 0.75, 1, 1.5, 2, 3, 5].forEach(function (t) {
+      el("line", { x1: X(t), x2: X(t), y1: top, y2: top + rows.length * rowH, stroke: t === 1 ? "var(--muted)" : "var(--rule)", "stroke-dasharray": t === 1 ? "3 3" : "" }, svg);
+      txt(svg, X(t), top + rows.length * rowH + 15, String(t), { "text-anchor": "middle", "font-size": 11, class: "muted" });
+    });
+    txt(svg, left + (W - left - right) / 2, H - 6, "Enrichment (precision / class base rate)", { "text-anchor": "middle", "font-size": 12 });
+    rows.forEach(function (r, i) {
+      var yc = top + i * rowH + rowH / 2;
+      txt(svg, left - 8, yc - 1, r[0], { "text-anchor": "end", "font-size": 12 });
+      txt(svg, left - 8, yc + 12, r[1].toLocaleString() + " · " + r[2].toLocaleString() + " ICSD", { "text-anchor": "end", "font-size": 10, class: "muted" });
+      var m = D.per_class[r[0]][k];
+      SER.forEach(function (s, j) {
+        var v = m[s[0]], y = yc + (j - 1.5) * 6.5;
+        if (!v || v.enr == null) return;
+        var g = el("g", {}, svg);
+        if (v.enr_ci && v.enr_ci[0] != null) el("line", { x1: X(v.enr_ci[0]), x2: X(v.enr_ci[1]), y1: y, y2: y, stroke: s[1], "stroke-width": 1.4 }, g);
+        shape(g, X(v.enr), y, 3.4, s[1], s[2]);
+        el("title", {}, g).textContent = r[0] + " · " + s[0] + ": enrichment " + f2(v.enr) + " (" + f2(v.enr_ci[0]) + "–" + f2(v.enr_ci[1]) + "), precision " + f3(v.prec) + ", recall " + f3(v.rec) + ", kept " + v.kept;
+      });
+    });
+  }
+  function drawClasses() { classChart(document.getElementById("pc4"), "s4"); classChart(document.getElementById("pc5"), "s5"); }
+  var d2 = D.diff.R2, d3 = D.diff.R3, base = D.n_icsd / D.n;
+  document.getElementById("diff-callout").innerHTML =
+    "<p><b>The only difference:</b> strategy 4 takes references from the candidate's own chemistry class; strategy 5 from all ICSD compounds.</p>" +
+    "<p><b>R2 is identical in both</b> (" + d2.only5 + " compounds change). Requiring the same charge at every position and radii within 10% already rules out other chemistries, so strategy 5 finds no cross-class R2 support (" + d2.cross_pairs + " of " + d2.pairs.toLocaleString() + " supporting pairs).</p>" +
+    "<p><b>R3 differs slightly:</b> without classes, " + d3.only5.toLocaleString() + " more compounds pass, all supported only by other classes (e.g. iodides matched to sulfides, whose electronegativities are close). Only " + pct(d3.only5_icsd) + " of them are in ICSD, against " + pct(base) + " overall, so classes correctly reject them.</p>";
+
+  // ---------------- shared precision-recall plot ----------------
+  // points: [{label, r, p, lo, hi, color, tip}] ; o: {xmin,xmax,ymin,ymax, base, enrBase, offsets, width}
+  function prPlot(svg, points, o) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = o.width, H = Math.round(W * (o.aspect || 0.62)), L = 54, R = o.enrBase ? 64 : 14, T = 12, B = 44;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    function X(v) { return L + (v - o.xmin) / (o.xmax - o.xmin) * (W - L - R); }
+    function Y(v) { return T + (o.ymax - v) / (o.ymax - o.ymin) * (H - T - B); }
+    var clip = "pr" + Math.random().toString(36).slice(2);
+    var cp = el("clipPath", { id: clip }, svg); el("rect", { x: X(o.xmin), y: Y(o.ymax), width: X(o.xmax) - X(o.xmin), height: Y(o.ymin) - Y(o.ymax) }, cp);
+    var plot = el("g", { "clip-path": "url(#" + clip + ")" }, svg);
+    for (var f = 0.1; f < 0.96; f += 0.05) {
+      var d = "", on = false;
+      for (var r = o.xmin; r <= o.xmax + 1e-9; r += (o.xmax - o.xmin) / 300) {
+        if (2 * r - f <= 0) { on = false; continue; }
+        var p = f * r / (2 * r - f);
+        if (p < o.ymin - 0.05 || p > o.ymax + 0.05) { on = false; continue; }
+        d += (on ? "L" : "M") + X(r).toFixed(1) + " " + Y(p).toFixed(1); on = true;
+      }
+      if (d) el("path", { d: d, fill: "none", stroke: "var(--rule)", "stroke-width": 1 }, plot);
+      var pe = f * o.xmax / (2 * o.xmax - f);
+      if (pe > o.ymin + 0.03 * (o.ymax - o.ymin) && pe < o.ymax - 0.02 * (o.ymax - o.ymin) && Math.abs(f * 20 - Math.round(f * 20)) < 1e-6 && Math.round(f * 100) % (o.f1step || 10) === 0)
+        txt(svg, X(o.xmax) - 4, Y(pe) - 3, "F1=" + f.toFixed(2).replace(/0$/, ""), { "text-anchor": "end", "font-size": 10, class: "muted" });
+    }
+    el("line", { x1: X(o.xmin), x2: X(o.xmax), y1: Y(o.base), y2: Y(o.base), stroke: "var(--muted)", "stroke-dasharray": "3 3" }, plot);
+    txt(svg, X(o.xmin) + 6, Y(o.base) - 5, "base rate " + o.base.toFixed(2), { "font-size": 11, class: "muted" });
+    el("rect", { x: X(o.xmin), y: Y(o.ymax), width: X(o.xmax) - X(o.xmin), height: Y(o.ymin) - Y(o.ymax), fill: "none", stroke: "var(--ink)" }, svg);
+    (o.xticks || []).forEach(function (v) { txt(svg, X(v), Y(o.ymin) + 16, String(v), { "text-anchor": "middle", "font-size": 11, class: "muted" }); el("line", { x1: X(v), x2: X(v), y1: Y(o.ymin), y2: Y(o.ymin) - 4, stroke: "var(--ink)" }, svg); });
+    (o.yticks || []).forEach(function (v) { txt(svg, X(o.xmin) - 6, Y(v) + 4, String(v), { "text-anchor": "end", "font-size": 11, class: "muted" }); el("line", { x1: X(o.xmin), x2: X(o.xmin) + 4, y1: Y(v), y2: Y(v), stroke: "var(--ink)" }, svg); });
+    txt(svg, (X(o.xmin) + X(o.xmax)) / 2, H - 6, o.xlabel, { "text-anchor": "middle", "font-size": 12 });
+    var yl = txt(svg, 14, (Y(o.ymin) + Y(o.ymax)) / 2, "Precision", { "text-anchor": "middle", "font-size": 12 });
+    yl.setAttribute("transform", "rotate(-90 14 " + (Y(o.ymin) + Y(o.ymax)) / 2 + ")");
+    if (o.enrBase) {
+      (o.enrTicks || []).forEach(function (e) {
+        var v = e * o.enrBase; if (v < o.ymin || v > o.ymax) return;
+        el("line", { x1: X(o.xmax), x2: X(o.xmax) - 4, y1: Y(v), y2: Y(v), stroke: "var(--ink)" }, svg);
+        txt(svg, X(o.xmax) + 6, Y(v) + 4, e.toFixed(1), { "font-size": 11, class: "muted" });
+      });
+      var er = txt(svg, W - 10, (Y(o.ymin) + Y(o.ymax)) / 2, "Enrichment (precision / base rate)", { "text-anchor": "middle", "font-size": 12 });
+      er.setAttribute("transform", "rotate(-90 " + (W - 10) + " " + (Y(o.ymin) + Y(o.ymax)) / 2 + ")");
+    }
+    points.forEach(function (pt) {
+      var g = el("g", {}, svg), x = X(pt.r), y = Y(pt.p);
+      if (pt.lo != null) el("line", { x1: x, x2: x, y1: Y(pt.lo), y2: Y(pt.hi), stroke: pt.color, "stroke-width": 1.4 }, g);
+      shape(g, x, y, 5.5, pt.color, false);
+      var off = (o.offsets && o.offsets[pt.label]) || (pt.r > o.xmin + 0.75 * (o.xmax - o.xmin) ? [-12, 0] : [12, 0]);
+      var anchor = off[0] < -2 ? "end" : (off[0] > 2 ? "start" : "middle");
+      if (Math.abs(off[0]) > 14 || Math.abs(off[1]) > 14) el("line", { x1: x, y1: y, x2: x + off[0] * 0.8, y2: y + off[1] * 0.8, stroke: pt.color, "stroke-width": 0.7 }, g);
+      var lab = txt(g, x + off[0], y + off[1] + 4, pt.label, { "text-anchor": anchor, "font-size": 12 });
+      lab.setAttribute("style", "fill:" + pt.color + ";paint-order:stroke;stroke:var(--surface);stroke-width:3px");
+      el("title", {}, g).textContent = pt.tip;
+    });
+  }
+
+  // ---------------- Section 4: overall (strategy 4) ----------------
+  var ov = D.overall, order = D.order;
+  var OCOL = { "R1": "#56B4E9", "R2": "#0072B2", "R3": "#E69F00", "on-hull": "#2E9E44", "on-hull + R3": "#CC79A7" };
+  OCOL["R2" + CAP + "R3"] = "#009E73"; OCOL["R1" + CAP + "R2" + CAP + "R3"] = "#009E73"; OCOL["on-hull + R2" + CAP + "R3"] = "#332288";
+  function mergedPoints(list) {
+    // list: [{name, r, p, lo, hi, tip}] -> merge exact coincidences into one labelled point
+    var groups = [];
+    list.forEach(function (it) {
+      var g = groups.filter(function (x) { return Math.abs(x.r - it.r) < 5e-4 && Math.abs(x.p - it.p) < 5e-4; })[0];
+      if (g) { g.names.push(it.name); g.tip += "\n" + it.tip; } else groups.push({ names: [it.name], r: it.r, p: it.p, lo: it.lo, hi: it.hi, tip: it.tip });
+    });
+    return groups;
+  }
+  function overallChart() {
+    var svg = document.getElementById("overall");
+    var list = order.map(function (s) {
+      var v = ov[s].s4; if (!v) return null;
+      return { name: s, r: v.rec, p: v.prec, lo: v.prec_ci[0], hi: v.prec_ci[1],
+        tip: s + ": precision " + f3(v.prec) + " (" + f3(v.prec_ci[0]) + "–" + f3(v.prec_ci[1]) + "), recall " + f3(v.rec) + ", F1 " + f3(v.f1) + ", enrichment " + f2(v.enr) + ", kept " + v.kept.toLocaleString() + " of " + v.n.toLocaleString() };
+    }).filter(Boolean);
+    var pts = mergedPoints(list).map(function (g) { return { label: g.names.join(" = "), r: g.r, p: g.p, lo: g.lo, hi: g.hi, color: OCOL[g.names[0]], tip: g.tip }; });
+    var off = { "R1": [-14, -18], "R2": [0, 24], "R3": [8, 26], "on-hull": [16, -16], "on-hull + R3": [0, -20] };
+    off["R2" + CAP + "R3 = R1" + CAP + "R2" + CAP + "R3"] = [-16, 18]; off["on-hull + R2" + CAP + "R3"] = [0, -20];
+    var base = D.n_icsd / D.n;
+    prPlot(svg, pts, { width: Math.max(560, Math.min(980, svg.parentNode.clientWidth - 28)), aspect: 0.56,
+      xmin: 0.4, xmax: 1.0, ymin: 0.40, ymax: 0.72, base: base, enrBase: base, enrTicks: [0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5],
+      xticks: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], yticks: [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7], f1step: 10,
+      xlabel: "Recall (ICSD compounds retained)", offsets: off });
+  }
+  document.getElementById("overall-sub").textContent = "Strategy 4 on all " + D.n.toLocaleString() + " compounds (" + D.n_icsd.toLocaleString() + " in ICSD). Bars: bootstrap 95% intervals on precision. Selections involving R2 use the compounds where R2 can be evaluated. Grey curves are F1 contours; hover a point for its numbers.";
+
+  // ---------------- Section 5: experimental (strategy 4 + R4-R6) ----------------
+  var E = D.exp, M = E.metrics;
+  var nSucc = E.rows.filter(function (r) { return r.y; }).length, nFail = E.rows.length - nSucc;
+  var ECOL = { "R1": "#56B4E9", "R2": "#0072B2", "R3": "#E69F00", "R4": "#D55E00", "R5": "#CC79A7", "R6": "#7F7F7F" };
+  ECOL["R2" + CAP + "R3"] = "#009E73"; ECOL["R1" + CAP + "R2" + CAP + "R3"] = "#009E73";
+  ECOL["R1" + CAP + "R2" + CAP + "R3" + CAP + "R4"] = "#332288"; ECOL["R1" + CAP + "R2" + CAP + "R3" + CAP + "R4" + CAP + "R5" + CAP + "R6"] = "#7F7F7F";
+  var rowsA = [];
+  M.forEach(function (m) {
+    var g = rowsA.filter(function (x) { return x.vec === m.vec; })[0];
+    if (g) g.names.push(m.name); else rowsA.push({ vec: m.vec, names: [m.name], m: m });
+  });
+  function bars(svg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(520, svg.parentNode.clientWidth - 28), left = 200, gap = 18, right = 8, top = 24, rowH = 36;
+    var H = top + rowsA.length * rowH + 30, unit = (W - left - gap - right) / (nSucc + nFail);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    var x0 = left, x1 = left + nSucc * unit + gap;
+    txt(svg, x0 + nSucc * unit / 2, 15, "The " + nSucc + " successes", { "text-anchor": "middle", "font-size": 13 });
+    txt(svg, x1 + nFail * unit / 2, 15, "The " + nFail + " failures", { "text-anchor": "middle", "font-size": 13 });
+    rowsA.forEach(function (g, i) {
+      var m = g.m, y = top + i * rowH + 4, h = rowH - 10;
+      var lines = [], cur = "";
+      g.names.forEach(function (n, j) { var piece = (j ? " = " : "") + n; if ((cur + piece).length > 26 && cur) { lines.push(cur + (j ? " =" : "")); cur = n; } else cur += piece; });
+      lines.push(cur);
+      lines.forEach(function (ln, k) { txt(svg, left - 8, y + h / 2 + 4 + (k - (lines.length - 1) / 2) * 13, ln, { "text-anchor": "end", "font-size": 12 }); });
+      [[x0, [[m.tp, "#1B7F4B", "#fff"], [m.fn, "#C1443C", "#fff"]]], [x1, [[m.tn, "#A8D5BA", "#111"], [m.fp, "#E8A33D", "#fff"]]]].forEach(function (blk) {
+        var x = blk[0];
+        blk[1].forEach(function (seg) {
+          if (!seg[0]) return;
+          var w = seg[0] * unit;
+          el("rect", { x: x, y: y, width: Math.max(w - 1.5, 0), height: h, fill: seg[1] }, svg);
+          if (w > 14) txt(svg, x + w / 2, y + h / 2 + 4, String(seg[0]), { "text-anchor": "middle", "font-size": 12, "font-weight": 600, style: "fill:" + seg[2] });
+          x += w;
+        });
+      });
+    });
+    [[x0, nSucc, [0, 5, 10]], [x1, nFail, [0, 5, 10, 15, 20, 25, 30]]].forEach(function (ax) {
+      el("line", { x1: ax[0], x2: ax[0] + ax[1] * unit, y1: H - 22, y2: H - 22, stroke: "var(--muted)" }, svg);
+      ax[2].forEach(function (t) { if (t <= ax[1]) txt(svg, ax[0] + t * unit, H - 8, String(t), { "text-anchor": "middle", "font-size": 11, class: "muted" }); });
+    });
+  }
+  function expPR() {
+    var svg = document.getElementById("expr");
+    var list = M.filter(function (m) { return m.prec != null; }).map(function (m) {
+      return { name: m.name, r: m.rec, p: m.prec, tip: m.name + ": precision " + f3(m.prec) + ", recall " + f3(m.rec) + ", F1 " + f3(m.f1) + " (TP " + m.tp + ", FP " + m.fp + ")" };
+    });
+    var pts = mergedPoints(list).map(function (g) { return { label: g.names.join(" = "), r: g.r, p: g.p, color: ECOL[g.names[0]], tip: g.tip }; });
+    var none = M.filter(function (m) { return m.prec == null; }).map(function (m) { return m.name; });
+    prPlot(svg, pts, { width: Math.max(380, Math.min(560, svg.parentNode.clientWidth - 28)), aspect: 1.0,
+      xmin: 0, xmax: 1.0, ymin: 0, ymax: 1.0, base: nSucc / (nSucc + nFail), xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [0, 0.2, 0.4, 0.6, 0.8, 1], f1step: 10,
+      xlabel: "Recall (successes retained)", offsets: {} });
+    if (none.length) txt(svg, 60, 30, "Not shown (no compound passes): " + none.join(", "), { "font-size": 11, class: "muted" });
+  }
+  var hc = '<div class="h"></div>' + ["R1", "R2", "R3", "R4", "R5", "R6"].map(function (n) { return '<div class="h">' + n + "</div>"; }).join("");
+  E.rows.filter(function (r) { return r.y; }).forEach(function (r) {
+    hc += '<div class="f">' + esc(r.f) + "</div>";
+    ["R1", "R2", "R3", "R4", "R5", "R6"].forEach(function (n) {
+      var d = r.s4, passed, tip;
+      if (n === "R1") { passed = !!d.r1; tip = d.n1 + " ICSD halides with this stoichiometry"; }
+      else if (n === "R2" || n === "R3") { var m = d[n]; passed = !!m.p; tip = m.n + " compared, " + m.k + " support" + (m.c ? "; closest " + m.c + " (" + m.s.toFixed(1) + "%)" : ""); }
+      else { passed = !!r.geo[n]; tip = "fixed threshold"; }
+      hc += '<div class="c ' + (passed ? "p" : "x") + '" title="' + esc(r.f + " · " + n + ": " + (passed ? "pass" : "fail") + " · " + tip) + '"></div>';
+    });
+  });
+  document.getElementById("heat").innerHTML = hc;
+
+  function drawAll() { drawClasses(); overallChart(); bars(document.getElementById("bars4")); expPR(); }
+  drawAll();
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () {
+    ["pc4", "pc5"].forEach(function (id) { var s = document.getElementById(id); while (s.firstChild) s.removeChild(s.firstChild); });
+    drawAll(); }, 200); });
+})();
+</script>

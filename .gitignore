@@ -3,7 +3,6 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
-tests/Results/
 
 # Generated evaluation outputs and oxidation-state cache
 outputs/
@@ -19,7 +18,6 @@ ox_cache.json
 data/mp_polymorph_cache/
 data/icsd_polymorph_reference_json_v2/
 
-# One-off 50-compound validation artifacts quarantined for review
-/review_unused/test_artifacts/mp_polymorph_test_50.parquet
-/review_unused/test_artifacts/mp_polymorph_cache_test_50/
-/review_unused/test_artifacts/icsd_polymorph_test_50/
+# Word lock files and personal documents
+~$*
+*.docx

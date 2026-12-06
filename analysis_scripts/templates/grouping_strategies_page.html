@@ -1,0 +1,369 @@
+<title>SynthBench Grouping Strategies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; charts drawn as inline SVG from summary.json; explorer reads explorer.json. */
+:root {
+  --bg: #f2f4f6; --surface: #ffffff; --ink: #17202a; --muted: #586572; --rule: #d4dae0; --band: #eef1f4;
+  --accent: #1f5f86;
+  --s2: #7a6a55; --s4: #1f6fb2; --s5: #d17a00;
+  --ok: #1b7f4b; --no: #b8432f; --na: #8b96a1;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161c; --surface: #18212a; --ink: #e5eaef; --muted: #9aa6b2; --rule: #2b3640; --band: #1d2731;
+    --accent: #84bde0; --s2: #c2ad8f; --s4: #6fb0e8; --s5: #f0a640; --ok: #5cc98c; --no: #ec8a76; --na: #7d8893;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #18212a; --ink: #e5eaef; --muted: #9aa6b2; --rule: #2b3640; --band: #1d2731;
+  --accent: #84bde0; --s2: #c2ad8f; --s4: #6fb0e8; --s5: #f0a640; --ok: #5cc98c; --no: #ec8a76; --na: #7d8893;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 34px 64px; display: grid; gap: 40px; }
+header { display: grid; gap: 8px; max-width: 80ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(28px, 4vw, 38px)/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 22px/1.2 var(--display); margin: 0 0 6px; text-wrap: balance; }
+.sub { color: var(--muted); max-width: 80ch; margin: 0 0 14px; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 16px; }
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.strats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .strats { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card h3 { margin: 0; font: 600 18px/1.2 var(--display); display: flex; align-items: center; gap: 8px; }
+.key { width: 12px; height: 12px; display: inline-block; flex: none; }
+.key.s2 { background: var(--s2); }
+.key.s4 { background: var(--s4); border-radius: 50%; }
+.key.s5 { background: var(--s5); transform: rotate(45deg) scale(.85); }
+.card ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 3px; }
+.shared { font-size: 14px; color: var(--muted); max-width: 90ch; }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; overflow-x: auto; }
+svg text { fill: var(--ink); font-family: var(--body); }
+svg .muted { fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 8px; align-items: center; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+.toggle button { font: 500 13px var(--body); padding: 6px 12px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 11px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--bg); white-space: nowrap; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.finding { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; max-width: 85ch; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+.search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.search input { font: 15px var(--mono); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); width: min(320px, 100%); }
+.hits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hits button { font: 13px var(--mono); padding: 3px 8px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.hits button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.cmp-head { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin-bottom: 10px; }
+.cmp-head .f { font: 600 22px var(--mono); }
+.pill { display: inline-block; font: 500 12px/1.6 var(--mono); padding: 0 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.no { color: var(--no); } .pill.na { color: var(--na); }
+.refs { font-family: var(--mono); font-size: 13px; }
+.refs span { white-space: nowrap; }
+.empty { color: var(--muted); font-size: 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SynthBench · grouping-strategy study</div>
+    <h1>Does dividing compounds into chemistry classes help?</h1>
+    <p class="lede">The same 15,335 Materials Project ternaries evaluated three ways, differing in how a compound's reference analogues are chosen. Every pass is traced to the reference compounds that supported it.</p>
+  </header>
+
+  <section>
+    <h2>The three strategies</h2>
+    <div class="strats">
+      <article class="card"><h3><i class="key s2"></i>2 · v0.4.2 classes</h3><ul>
+        <li>7 classes from element presence, v0.4.2 code unchanged</li>
+        <li>Same stoichiometry, anion and B-charge within the class</li>
+        <li>Per-site: each site may match a different reference</li></ul></article>
+      <article class="card"><h3><i class="key s4"></i>4 · Oxidation-state classes</h3><ul>
+        <li>17 classes from the anion(s) with negative charge</li>
+        <li>Same site-ordered stoichiometry, anion and B-charge within the class</li>
+        <li>One reference must match all three sites</li></ul></article>
+      <article class="card"><h3><i class="key s5"></i>5 · No grouping</h3><ul>
+        <li>One pool, no classes, no anion or charge rule</li>
+        <li>Same sorted stoichiometry; elements paired by count</li>
+        <li>One reference must match all three elements</li></ul></article>
+    </div>
+    <p class="shared" style="margin-top:12px">All three: HR = 10%, leave-one-out on R1, R2 and R3, and a reference counts only if it shares at most two elements with the candidate. On-hull means E<sub>hull</sub> ≤ 1 meV/atom. Error bars are bootstrap 95% intervals.</p>
+  </section>
+
+  <section>
+    <h2>Overall</h2>
+    <p class="sub" id="overall-sub">Enrichment is precision divided by the share of ICSD compounds among the compounds where the selection is defined.</p>
+    <div class="legend" id="legend-overall"></div>
+    <div class="panel"><svg id="overall" role="img" aria-label="Enrichment by selection and strategy"></svg></div>
+    <div class="tbl" style="margin-top:12px"><table id="overall-table"></table></div>
+  </section>
+
+  <section>
+    <h2>By chemistry class</h2>
+    <p class="sub">Each class measured against its own base rate. Classes ordered by size; small classes have wide intervals.</p>
+    <div class="toggle" role="group" aria-label="Selection" id="class-toggle"></div>
+    <div class="legend" id="legend-class"></div>
+    <div class="panel"><svg id="perclass" role="img" aria-label="Enrichment by class and strategy"></svg></div>
+  </section>
+
+  <section>
+    <h2>Where the supporting references come from</h2>
+    <p class="sub">Strategy 5 ignores classes, so a candidate can be supported by compounds from its own class, from other classes, or both. If classes carry information, passes supported only by other classes should be less often real.</p>
+    <div class="grid2">
+      <div class="panel"><svg id="prov" role="img" aria-label="Supporting references by origin"></svg></div>
+      <div class="panel"><svg id="flips" role="img" aria-label="Compounds gained and lost when classes are removed"></svg></div>
+    </div>
+    <div class="finding" id="prov-finding" style="margin-top:14px"></div>
+  </section>
+
+  <section>
+    <h2>Compound explorer</h2>
+    <p class="sub">Search a formula (as Materials Project writes it, e.g. CsPbBr3, BiClO, NaZnAs) to see which references each strategy compared it with and which supported it.</p>
+    <div class="search"><input id="q" type="search" placeholder="Formula, e.g. CsPbBr3" autocomplete="off" aria-label="Search formula"><span class="empty" id="q-status">Loading compounds…</span></div>
+    <div class="hits" id="hits"></div>
+    <div id="detail"></div>
+  </section>
+</div>
+
+<script>
+// Data embedded by analysis_scripts/compare_grouping_strategies.py, so the page
+// works opened from disk as well as published.
+window.__DATA = {"summary.json": /*SUMMARY_JSON*/null, "explorer.json": /*EXPLORER_JSON*/null};
+</script>
+<script>
+(function () {
+  var STR = { s2: "2 · v0.4.2 classes", s4: "4 · Oxidation-state classes", s5: "5 · No grouping" };
+  var KEYS = ["s2", "s4", "s5"];
+  var SHAPE = { s2: "square", s4: "circle", s5: "diamond" };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, attrs) {
+    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent);
+    t.textContent = s;
+    return t;
+  }
+  function marker(g, key, x, y, r) {
+    var c = "var(--" + key + ")";
+    if (SHAPE[key] === "circle") return el("circle", { cx: x, cy: y, r: r, fill: c, stroke: "var(--surface)", "stroke-width": 1.2 }, g);
+    if (SHAPE[key] === "square") return el("rect", { x: x - r * .9, y: y - r * .9, width: r * 1.8, height: r * 1.8, fill: c, stroke: "var(--surface)", "stroke-width": 1.2 }, g);
+    return el("path", { d: "M" + x + " " + (y - r * 1.25) + "L" + (x + r * 1.25) + " " + y + "L" + x + " " + (y + r * 1.25) + "L" + (x - r * 1.25) + " " + y + "Z", fill: c, stroke: "var(--surface)", "stroke-width": 1.2 }, g);
+  }
+  function legend(id) {
+    var box = document.getElementById(id);
+    box.innerHTML = KEYS.map(function (k) { return '<span><i class="key ' + k + '"></i>' + STR[k] + "</span>"; }).join("");
+  }
+  function f3(x) { return x == null || isNaN(x) ? "–" : x.toFixed(3); }
+  function f2(x) { return x == null || isNaN(x) ? "–" : x.toFixed(2); }
+  function pct(x) { return x == null || isNaN(x) ? "–" : (100 * x).toFixed(1) + "%"; }
+
+  // Horizontal interval chart: rows with three markers each, log x-axis.
+  function dotChart(svg, rows, opts) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(620, svg.parentNode.clientWidth - 28), left = opts.left, right = 24, top = 26, rowH = opts.rowH || 34;
+    var H = top + rows.length * rowH + 40;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    var lo = Math.log(opts.min), hi = Math.log(opts.max);
+    function X(v) { return left + (Math.log(Math.min(Math.max(v, opts.min), opts.max)) - lo) / (hi - lo) * (W - left - right); }
+    rows.forEach(function (r, i) {
+      if (i % 2 === 1) el("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, fill: "var(--band)" }, svg);
+    });
+    opts.ticks.forEach(function (t) {
+      el("line", { x1: X(t), x2: X(t), y1: top - 6, y2: top + rows.length * rowH, stroke: t === 1 ? "var(--muted)" : "var(--rule)", "stroke-dasharray": t === 1 ? "3 3" : "", "stroke-width": 1 }, svg);
+      txt(svg, X(t), top + rows.length * rowH + 16, String(t), { "text-anchor": "middle", "font-size": 12, class: "muted" });
+    });
+    txt(svg, left + (W - left - right) / 2, H - 6, opts.xlabel, { "text-anchor": "middle", "font-size": 13 });
+    rows.forEach(function (r, i) {
+      var yc = top + i * rowH + rowH / 2;
+      var lab = txt(svg, left - 10, yc + 4, r.label, { "text-anchor": "end", "font-size": 13 });
+      if (r.bold) lab.setAttribute("font-weight", "600");
+      if (r.note) txt(svg, left - 10, yc + 17, r.note, { "text-anchor": "end", "font-size": 11, class: "muted" });
+      KEYS.forEach(function (k, j) {
+        var m = r.vals[k];
+        var y = yc + (j - 1) * (rowH / 4.2);
+        if (!m || m.enr == null || isNaN(m.enr)) return;
+        var g = el("g", {}, svg);
+        if (m.enr_lo != null && !isNaN(m.enr_lo)) el("line", { x1: X(m.enr_lo), x2: X(m.enr_hi), y1: y, y2: y, stroke: "var(--" + k + ")", "stroke-width": 1.6 }, g);
+        marker(g, k, X(m.enr), y, 4.6);
+        var tt = el("title", {}, g);
+        tt.textContent = STR[k] + ": enrichment " + f2(m.enr) + " (" + f2(m.enr_lo) + "–" + f2(m.enr_hi) + "), precision " + f3(m.prec) + ", recall " + f3(m.rec) + ", n = " + m.n;
+      });
+    });
+  }
+
+  function load(name) {
+    var inline = window.__DATA && window.__DATA[name];
+    if (inline) return Promise.resolve(inline);
+    return fetch(name).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); });
+  }
+
+  load("summary.json").then(function (S) {
+    legend("legend-overall"); legend("legend-class");
+    var ov = {};
+    S.overall.forEach(function (m) { (ov[m.selection] = ov[m.selection] || {})[m.strategy] = m; });
+    var order = ["R1", "R2", "R3", "R2∩R3", "on-hull", "on-hull + R3"];
+    dotChart(document.getElementById("overall"),
+      order.filter(function (s) { return ov[s]; }).map(function (s) { return { label: s, vals: ov[s] }; }),
+      { left: 120, min: 0.9, max: 2.2, ticks: [0.9, 1, 1.2, 1.4, 1.6, 1.8, 2.0], xlabel: "Enrichment (precision / base rate)", rowH: 38 });
+    var t = '<thead><tr><th>Selection</th>' + KEYS.map(function (k) { return '<th colspan="3">' + STR[k] + "</th>"; }).join("") + "</tr><tr><th></th>" +
+      KEYS.map(function () { return "<th>Precision</th><th>Recall</th><th>Kept</th>"; }).join("") + "</tr></thead><tbody>";
+    order.forEach(function (s) {
+      if (!ov[s]) return;
+      t += "<tr><td>" + s + "</td>" + KEYS.map(function (k) {
+        var m = ov[s][k];
+        return m ? '<td class="n">' + f3(m.prec) + '</td><td class="n">' + f3(m.rec) + '</td><td class="n">' + m.kept.toLocaleString() + "</td>" : '<td class="n">–</td><td class="n">–</td><td class="n">–</td>';
+      }).join("") + "</tr>";
+    });
+    document.getElementById("overall-table").innerHTML = t + "</tbody>";
+    var full = S.overall.filter(function (m) { return m.strategy === "s2_full" && m.selection === "on-hull + R3"; })[0];
+    document.getElementById("overall-sub").textContent += " Strategy 2 defines R2/R3 for " + S.s2_defined_overlap.toLocaleString() + " of the " + S.n.toLocaleString() + " compounds (v0.4.2 assigns oxidation states and sites differently)" +
+      (full ? "; on its own " + S.s2_full_n.toLocaleString() + "-ternary population, on-hull + R3 enrichment is " + f2(full.enr) + "." : ".");
+
+    var pc = {};
+    S.per_class.forEach(function (m) { ((pc[m.selection] = pc[m.selection] || {})[m.chem_class] = pc[m.selection][m.chem_class] || {})[m.strategy] = m; });
+    var classes = Object.keys(S.class_sizes).sort(function (a, b) { return S.class_sizes[b] - S.class_sizes[a]; });
+    var sels = ["R3", "R2", "on-hull + R3"], cur = "R3";
+    var tg = document.getElementById("class-toggle");
+    function drawClass() {
+      dotChart(document.getElementById("perclass"), classes.map(function (c) {
+        return { label: c, note: S.class_sizes[c].toLocaleString() + " compounds", vals: (pc[cur] || {})[c] || {} };
+      }), { left: 230, min: 0.5, max: 6, ticks: [0.5, 0.75, 1, 1.5, 2, 3, 5], xlabel: "Enrichment (precision / class base rate), " + cur, rowH: 40 });
+      Array.prototype.forEach.call(tg.children, function (b) { b.setAttribute("aria-pressed", b.textContent === cur ? "true" : "false"); });
+    }
+    sels.forEach(function (s) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = s;
+      b.addEventListener("click", function () { cur = s; drawClass(); });
+      tg.appendChild(b);
+    });
+    drawClass();
+
+    // Provenance and flips (strategy 5 vs 4).
+    var P = S.provenance, cats = ["own class only", "own and other classes", "other classes only"];
+    var colors = { "own class only": "var(--s4)", "own and other classes": "var(--muted)", "other classes only": "var(--s5)" };
+    var prov = document.getElementById("prov");
+    var W = 520, H = 250; prov.setAttribute("viewBox", "0 0 " + W + " " + H); prov.setAttribute("width", "100%");
+    txt(prov, 0, 16, "Strategy 5 passes, by origin of supporting references", { "font-size": 13, "font-weight": 600 });
+    ["R2", "R3"].forEach(function (fid, i) {
+      var rows = cats.map(function (c) { return P.filter(function (p) { return p.filter === fid && p.category === c; })[0] || { compounds: 0 }; });
+      var tot = rows.reduce(function (a, r) { return a + r.compounds; }, 0) || 1, x = 40, y = 44 + i * 96, bw = W - 60;
+      txt(prov, 0, y + 18, fid, { "font-size": 13, "font-weight": 600 });
+      rows.forEach(function (r, j) {
+        var w = bw * r.compounds / tot;
+        var g = el("g", {}, prov);
+        el("rect", { x: x, y: y, width: Math.max(w - 2, 0), height: 28, fill: colors[cats[j]] }, g);
+        if (w > 70) txt(g, x + 6, y + 18, r.compounds.toLocaleString(), { "font-size": 12, fill: "var(--surface)" });
+        txt(g, x + 4, y + 46, cats[j].replace(" classes", "").replace("own and other", "both") + ": " + pct(r.icsd_rate) + " in ICSD", { "font-size": 11, class: "muted" }).setAttribute("y", y + 44 + (j % 2) * 14);
+        var tt = el("title", {}, g); tt.textContent = fid + " · " + cats[j] + ": " + r.compounds + " compounds, " + pct(r.icsd_rate) + " present in ICSD";
+        x += w;
+      });
+    });
+
+    var flips = document.getElementById("flips");
+    flips.setAttribute("viewBox", "0 0 " + W + " " + H); flips.setAttribute("width", "100%");
+    txt(flips, 0, 16, "What removing classes changes (4 → 5)", { "font-size": 13, "font-weight": 600 });
+    var flipCats = [["flip:pass without classes only", "gained (pass only in 5)", "var(--s5)"], ["flip:pass with classes only", "lost (pass only in 4)", "var(--s4)"], ["flip:pass both", "pass in both", "var(--muted)"]];
+    var base = S.n_icsd / S.n;
+    ["R2", "R3"].forEach(function (fid, i) {
+      var y0 = 40 + i * 104;
+      txt(flips, 0, y0 + 12, fid, { "font-size": 13, "font-weight": 600 });
+      flipCats.forEach(function (fc, j) {
+        var r = P.filter(function (p) { return p.filter === fid && p.category === fc[0]; })[0];
+        if (!r) return;
+        var y = y0 + 22 + j * 24, bx = 190, bw = W - bx - 70;
+        txt(flips, 0, y + 12, fc[1] + " · " + r.compounds.toLocaleString(), { "font-size": 12 });
+        el("rect", { x: bx, y: y + 2, width: bw, height: 14, fill: "var(--band)" }, flips);
+        el("rect", { x: bx, y: y + 2, width: bw * (r.icsd_rate || 0), height: 14, fill: fc[2] }, flips);
+        el("line", { x1: bx + bw * base, x2: bx + bw * base, y1: y, y2: y + 18, stroke: "var(--ink)", "stroke-dasharray": "2 2" }, flips);
+        txt(flips, bx + bw + 6, y + 13, pct(r.icsd_rate), { "font-size": 12, class: "mono" });
+      });
+    });
+    txt(flips, 190, H - 6, "bar = share present in ICSD; dashed line = overall " + pct(base), { "font-size": 11, class: "muted" });
+
+    var pr = function (fid, c) { var r = P.filter(function (p) { return p.filter === fid && p.category === c; })[0]; return r || {}; };
+    var g3 = pr("R3", "flip:pass without classes only"), l3 = pr("R3", "flip:pass with classes only"), o3 = pr("R3", "other classes only"), s3 = pr("R3", "own class only");
+    var pairs3 = pr("R3", "_pairs");
+    document.getElementById("prov-finding").innerHTML =
+      "<b>Reading.</b> For R3, removing classes lets <span class=num>" + (g3.compounds || 0).toLocaleString() + "</span> more compounds pass (" + pct(g3.icsd_rate) + " in ICSD) and drops <span class=num>" + (l3.compounds || 0).toLocaleString() + "</span> (" + pct(l3.icsd_rate) + " in ICSD), against a base rate of " + pct(base) +
+      ". Compounds supported only by other classes are " + pct(o3.icsd_rate) + " in ICSD, against " + pct(s3.icsd_rate) + " for those supported only by their own class. " + pct(pairs3.icsd_rate) + " of strategy-5 supporting pairs come from the candidate's own class.";
+  }).catch(function (err) {
+    document.getElementById("overall-sub").textContent = "Could not load the summary data (" + (err && err.message || err) + ").";
+  });
+
+  // Explorer.
+  var DATA = null, byF = {};
+  var q = document.getElementById("q"), status = document.getElementById("q-status"), hits = document.getElementById("hits"), detail = document.getElementById("detail");
+  load("explorer.json").then(function (d) {
+    DATA = d; d.forEach(function (e) { byF[e.f.toLowerCase()] = e; });
+    status.textContent = d.length.toLocaleString() + " compounds";
+    q.value = "CsPbBr3"; search();
+  }).catch(function () { status.textContent = "Could not load explorer.json."; });
+  function pill(v) {
+    if (v === null || v === undefined || v === "") return '<span class="pill na">n/a</span>';
+    return v ? '<span class="pill ok">pass</span>' : '<span class="pill no">fail</span>';
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function search() {
+    if (!DATA) return;
+    var s = q.value.trim().toLowerCase();
+    if (!s) { hits.innerHTML = ""; detail.innerHTML = ""; return; }
+    var exact = byF[s], list = [];
+    for (var i = 0; i < DATA.length && list.length < 24; i++) if (DATA[i].f.toLowerCase().indexOf(s) === 0) list.push(DATA[i]);
+    if (exact && list.indexOf(exact) < 0) list.unshift(exact);
+    hits.innerHTML = list.map(function (e) { return '<button type="button" data-f="' + esc(e.f) + '">' + esc(e.f) + "</button>"; }).join("");
+    if (!list.length) { detail.innerHTML = '<p class="empty">No evaluated compound starts with “' + esc(q.value) + '”. It may be outside the 15,335 (see the scope table).</p>'; return; }
+    show(exact || list[0]);
+  }
+  hits.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (b) show(byF[b.dataset.f.toLowerCase()]); });
+  q.addEventListener("input", search);
+  function refsList(t) {
+    if (!t || !t.length) return '<span class="empty">none</span>';
+    return t.map(function (r) { return "<span>" + esc(r[0]) + " (" + Number(r[1]).toFixed(1) + "%)</span>"; }).join(", ");
+  }
+  function show(e) {
+    Array.prototype.forEach.call(hits.children, function (b) { b.setAttribute("aria-pressed", b.dataset.f === e.f ? "true" : "false"); });
+    var h = '<div class="cmp-head"><span class="f">' + esc(e.f) + '</span><span>' + esc(e.c) + '</span><span>' + (e.y ? '<span class="pill ok">in ICSD</span>' : '<span class="pill na">not in ICSD</span>') + '</span><span class="mono">E<sub>hull</sub> ' + (e.h * 1000).toFixed(0) + " meV/atom</span></div>";
+    h += '<div class="tbl"><table><thead><tr><th>Strategy</th><th>R1</th><th>R2</th><th>R2 support</th><th>R3</th><th>R3 support</th></tr></thead><tbody>';
+    var s2 = e.s2 || {};
+    function site(arr) {
+      if (!arr) return "";
+      return ["A", "B", "X"].map(function (s, i) { var c = arr[i] || []; return c[0] ? "<span>" + s + ": " + esc(c[0]) + " (" + Number(c[1]).toFixed(1) + "%)</span>" : ""; }).filter(Boolean).join(" · ") || '<span class="empty">no compatible reference</span>';
+    }
+    h += '<tr><td><i class="key s2"></i> 2 · v0.4.2' + (s2.cls ? '<br><span class="empty">class: ' + esc(s2.cls) + "</span>" : "") + "</td><td>" + pill(s2.r1) + "</td><td>" + pill(s2.r2) + '</td><td class="refs">' + (s2.r2 == null ? '<span class="empty">not evaluated</span>' : "closest per site: " + site(s2.R2)) + "</td><td>" + pill(s2.r3) + '</td><td class="refs">' + (s2.r3 == null ? '<span class="empty">not evaluated</span>' : "closest per site: " + site(s2.R3)) + "</td></tr>";
+    ["s4", "s5"].forEach(function (k) {
+      var d = e[k];
+      function cell(fid) {
+        var m = d[fid];
+        if (m.p == null) return '<span class="empty">not evaluated</span>';
+        var head = m.n + " compared, " + m.k + " support";
+        var cl = m.c ? "<br>closest: <span>" + esc(m.c) + " (" + Number(m.s).toFixed(1) + "%)</span>" : "";
+        return head + cl + (m.t.length ? "<br>top: " + refsList(m.t) : "");
+      }
+      h += '<tr><td><i class="key ' + k + '"></i> ' + STR[k] + "</td><td>" + pill(d.r1) + "</td><td>" + pill(d.R2.p) + '</td><td class="refs">' + cell("R2") + "</td><td>" + pill(d.R3.p) + '</td><td class="refs">' + cell("R3") + "</td></tr>";
+    });
+    h += "</tbody></table></div><p class=\"empty\" style=\"margin-top:8px\">Percentages are the worst site's difference from the reference (strategies 4 and 5) or each site's difference from its closest reference (strategy 2). A reference supports a pass at ≤ 10%.</p>";
+    detail.innerHTML = h;
+  }
+})();
+</script>

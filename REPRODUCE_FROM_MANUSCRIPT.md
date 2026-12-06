@@ -6,17 +6,19 @@ supersedes older notes that used a frozen per-row table or treated the original
 
 ## Experimental Retrospective
 
-Run the 41-compound leave-one-out analysis with the fixed coordination-number
-policy:
+Run the 41-compound leave-one-out analysis against the database-scale ICSD
+reference, the same reference and rules as the MP-scale evaluation below:
 
 ```powershell
-python run_experimental.py --reference LITmp_AlkPnX --out-dir output_data/exp41_LITmp
+python run_experimental.py
 ```
 
 The command writes the all-HR and HR=10% CSV files, a Markdown summary, and
-`Figure3_redraw.pdf`/`.png` into the selected output directory. The LITmp
-reference contains 102 compounds; `--reference LIT78` selects the retained
-legacy 78-compound reference.
+`Figure3_redraw.pdf`/`.png` into `output_data/exp41_icsddb/`. At HR=10%,
+R1∩R2∩R3 gives precision 0.667, recall 0.800, F1 0.727; `run_mp_scale.py
+--validate` checks this value. `make_paper_figures.py` runs the same step on the
+freshly built candidate list. Ionic radii for every filter come from
+`data/ionic_radii.csv`.
 
 ## MP-Scale Evaluation
 

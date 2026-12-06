@@ -14,15 +14,19 @@ import csv
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-# The project CSV is the sole source of truth for Shannon radii.
-_SHANNON_CSV = Path(__file__).resolve().parents[2] / "data" / "shannon_radii_abulafia.csv"
+# The single source of truth for ionic radii. Every row carries its source URL and
+# a citation: Shannon (1976) via the Imperial College database for most ions,
+# Shannon-compatible literature values for ions Shannon does not list (Sn2+).
+# analysis_scripts/compare_shannon_table.py audits the Shannon rows against a fresh
+# download but never writes to this file.
+_RADII_CSV = Path(__file__).resolve().parents[2] / "data" / "ionic_radii.csv"
 
 
 def _load_shannon_radii() -> Dict[Tuple[str, int, int], float]:
     radii: Dict[Tuple[str, int, int], float] = {}
-    if not _SHANNON_CSV.exists():
+    if not _RADII_CSV.exists():
         return radii
-    with _SHANNON_CSV.open(newline="", encoding="utf-8") as handle:
+    with _RADII_CSV.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     rows.sort(key=lambda row: (row["element"], int(row["charge"]),
                                int(row["coordination_number"]),

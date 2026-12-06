@@ -20,13 +20,13 @@ METHODOLOGY:
   * Oxidation states: most-probable guess from pymatgen
         Composition.oxi_state_guesses(). Compounds with no guess are evaluated on
         R1 only.
-    * Leave-one-out excludes all reference polymorphs matching the candidate
-        formula from R2/R3.
+    * Leave-one-out excludes the candidate's own formula from every reference:
+        its R1 stoichiometry entry and all of its R2/R3 reference polymorphs.
 
 VALIDATION:
   --validate first reproduces the 41-compound experimental retrospective via
-  run_experimental.py (R1nR2nR3 F1 = 0.67 LOO at HR=10%), a check that does NOT
-  depend on any MP output. If it fails, the MP run aborts.
+  run_experimental.py against the database-scale ICSD reference
+  (R1nR2nR3 F1 = 0.727 LOO at HR=10%). If it fails, the MP run aborts.
 
 INPUT: full candidate parquet plus the ICSD-positive polymorph JSON reference
     directory and class-specific R1 CSV.
@@ -39,7 +39,7 @@ Usage:
     python run_mp_scale.py --max-rows 3000                    # quick smoke test
 """
 from __future__ import annotations
-import argparse, csv, json, os, signal, subprocess, sys, time
+import argparse, csv, json, os, signal, subprocess, sys, tempfile, time
 from datetime import datetime
 from pathlib import Path
 from collections import defaultdict
@@ -366,6 +366,93 @@ def load_json_ternaries(json_dir, max_rows=None):
     return out
 
 
+def load_clean_candidates(path, max_rows=None):
+    """Load the clean single-anion list written by build_clean_single_anion_list.py.
+
+    Formulas are already in A-B-X site order without brackets, and the
+    oxidation states and chemistry class were validated there, so nothing is
+    re-guessed here.
+    """
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            out.append({
+                "composition": row["formula"],
+                "formula_pretty": row["formula_pretty"],
+                "stoich": [int(row["n_A"]), int(row["n_B"]), int(row["n_X"])],
+                "sites": {"A": row["A"], "B": row["B"], "X": row["X"]},
+                "icsd": row["icsd_positive"] == "1",
+                "ehull": float(row["energy_above_hull"]) if row["energy_above_hull"] else None,
+                "chem_class": row["chem_class"],
+                "ox": {"A": int(row["ox_A"]), "B": int(row["ox_B"]), "X": int(row["ox_X"])},
+                "R1": None, "R2": None, "R3": None, "R123": None,
+            })
+            if max_rows is not None and len(out) >= max_rows:
+                break
+    print(f"  [load] {len(out)} clean single-anion candidates from {path}", flush=True)
+    return out
+
+
+def load_clean_references(json_dir, clean_rows):
+    """ICSD-positive clean formulas that have a polymorph JSON record.
+
+    Class, oxidation states and site order come from the clean list. Polymorph
+    CNs are mapped to A/B/X by element, because the JSON A/B/C labels follow
+    formula order rather than site roles.
+    """
+    from pymatgen.core import Composition
+    def key(amounts):
+        return frozenset((el, int(round(n))) for el, n in amounts.items())
+
+    clean = {key({t["sites"][s]: n for s, n in zip(("A", "B", "X"), t["stoich"])}): t
+             for t in clean_rows if t["icsd"]}
+    # JSON files are named by reduced formula; skip the rest without reading them
+    wanted = {t["formula_pretty"] for t in clean_rows if t["icsd"]}
+    out, matched = [], set()
+    for path in sorted(Path(json_dir).glob("*.json")):
+        if path.stem not in wanted:
+            continue
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            comp = record.get("reduced_formula") or record.get("formula")
+            t = clean.get(key(Composition(comp).reduced_composition.get_el_amt_dict()))
+        except (OSError, json.JSONDecodeError, ValueError, TypeError, AttributeError):
+            continue
+        if t is None or t["composition"] in matched:
+            continue
+        role = {el: site for site, el in t["sites"].items()}
+        variants = []
+        for polymorph in record.get("polymorphs", []):
+            effective = (polymorph.get("coordination", {}).get("effective", {})
+                         .get("coordination", {}))
+            cns = {}
+            for entry in effective.values():
+                site = role.get((entry or {}).get("element"))
+                if site and entry.get("cn") is not None:
+                    try:
+                        cns[site] = int(entry["cn"])
+                    except (TypeError, ValueError):
+                        pass
+            variants.append({"material_id": polymorph.get("material_id"),
+                             "coordination_numbers": cns or None})
+        matched.add(t["composition"])
+        out.append({**t, "variants": variants or [{"material_id": None,
+                                                    "coordination_numbers": None}]})
+    n_pos = len(clean)
+    print(f"  [load] {len(out)} of {n_pos} clean ICSD-positive formulas have polymorph JSONs "
+          f"in '{json_dir}' and are used as R2/R3 references", flush=True)
+    return out
+
+
+def clean_class_stoich_reference(clean_rows):
+    """R1 reference from clean ICSD-positive formulas: {class: {sorted_stoich: formulas}}."""
+    refs = defaultdict(lambda: defaultdict(set))
+    for t in clean_rows:
+        if t["icsd"]:
+            refs[t["chem_class"]][tuple(sorted(t["stoich"]))].add(t["composition"])
+    return refs
+
+
 def build_class_references(ternaries):
     pools = defaultdict(list)
     for t in ternaries:
@@ -379,8 +466,12 @@ def build_class_references(ternaries):
 
 
 def load_class_stoich_reference(path: str):
-    """Load class-specific sorted stoichiometry keys for R1."""
-    refs = defaultdict(set)
+    """Load class-specific sorted stoichiometry keys for R1.
+
+    Returns {class: {sorted_stoich: set of formulas}} so R1 can leave the
+    candidate's own formula out.
+    """
+    refs = defaultdict(lambda: defaultdict(set))
     with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             counts = [
@@ -393,24 +484,35 @@ def load_class_stoich_reference(path: str):
                     "Class stoichiometry reference must contain either "
                     "stoich_n1/stoich_n2/stoich_n3 or stoich_A/stoich_B/stoich_C"
                 )
-            refs[row["chem_class"]].add(tuple(sorted(int(value) for value in counts)))
+            key = tuple(sorted(int(value) for value in counts))
+            formulas = row.get("representative_formulas") or ""
+            refs[row["chem_class"]][key].update(f for f in formulas.split(";") if f)
     return refs
 
 
 def evaluate(ternaries, pools, hr, loo=False, r1_reference="litmp",
              class_stoich_reference=None):
-    litmp_stoichs = [r.stoichiometry for r in LITmp_AlkPnX]
+    from pymatgen.core import Composition
+    litmp = [(r.stoichiometry, Composition(r.formula).reduced_composition) for r in LITmp_AlkPnX]
     t0 = time.time()
     for i, t in enumerate(ternaries):
         if i % 5000 == 0 and i:
             print(f"    ...{i}/{len(ternaries)} ({time.time()-t0:.0f}s)", flush=True)
         comp, ox = t["composition"], t["ox"]
+        # Leave-one-out applies to every reference-based filter: the candidate's
+        # own formula never counts as its R1, R2 or R3 match.
+        own = {comp, t.get("formula_pretty", comp)}
         try:
             if r1_reference == "class-stoich":
                 key = tuple(sorted(t["stoich"]))
-                t["R1"] = key in class_stoich_reference.get(t["chem_class"], set())
+                holders = class_stoich_reference.get(t["chem_class"], {}).get(key, set())
+                t["R1"] = bool(holders - own) if loo else bool(holders)
             else:
-                t["R1"] = bool(r1_stoichiometry(comp, hr, litmp_stoichs).passed)
+                stoichs = litmp
+                if loo:
+                    own_comp = Composition(t.get("formula_pretty", comp)).reduced_composition
+                    stoichs = [(s, c) for s, c in litmp if c != own_comp]
+                t["R1"] = bool(r1_stoichiometry(comp, hr, [s for s, _ in stoichs]).passed)
         except Exception:
             t["R1"] = None
         variants = t.get("variants", [{"coordination_numbers": None}])
@@ -419,7 +521,7 @@ def evaluate(ternaries, pools, hr, loo=False, r1_reference="litmp",
         else:
             ref = pools.get(t["chem_class"], [])
             if loo:
-                ref = [r for r in ref if r.formula != comp]
+                ref = [r for r in ref if r.formula not in own]
             variant_r2, variant_r3 = [], []
             for variant in variants:
                 coordination_numbers = variant.get("coordination_numbers")
@@ -459,11 +561,14 @@ def run_validation() -> bool:
     try:
         out = subprocess.run(
             [sys.executable, str(HERE / "run_experimental.py"),
-             "--reference", "LITmp_AlkPnX", "--out-dir", "/tmp/_mpval"],
-            capture_output=True, text=True, timeout=300)
+             "--reference", "icsd-db", "--skip-analysis",
+             "--out-dir", str(Path(tempfile.gettempdir()) / "_mpval")],
+            capture_output=True, text=True, encoding="utf-8", timeout=300)
         txt = out.stdout + out.stderr
-        ok = "R1R2R3" in txt and "0.667" in txt
-        print("  experimental retrospective reproduced (R1nR2nR3 LOO F1=0.667):", ok)
+        # Check the R1R2R3 line itself, not any "0.727" elsewhere in the output.
+        line = next((l for l in txt.splitlines() if l.strip().startswith("R1R2R3 ")), "")
+        ok = "F1=0.727" in line
+        print("  experimental retrospective reproduced (R1nR2nR3 LOO F1=0.727):", ok)
         if not ok:
             print(txt[-800:])
         return ok
@@ -500,7 +605,7 @@ def main():
                     help="ICSD-positive polymorph JSON directory used for R2/R3 references")
     ap.add_argument("--hr", type=float, default=10.0)
     ap.add_argument("--loo", action="store_true", default=True,
-                    help="leave-self-out: exclude each candidate from its own class reference")
+                    help="leave-self-out: exclude each candidate from its own R1, R2 and R3 references")
     ap.add_argument("--validate", action="store_true",
                     help="reproduce the experimental retrospective first; abort if it fails")
     ap.add_argument("--max-rows", type=int, default=None)
@@ -537,6 +642,11 @@ def main():
     ap.add_argument("--class-stoich-reference",
                     default=str(HERE / "data" / "class_stoich_reference_formula_order.csv"),
                     help="CSV generated by build_class_stoich_reference.py")
+    ap.add_argument("--candidates", default=None,
+                    help="clean single-anion list from build_clean_single_anion_list.py; when set, "
+                         "it replaces the parquet as the candidate population, supplies oxidation "
+                         "states and classes, restricts R2/R3 references to its ICSD-positive "
+                         "formulas, and (with class-stoich) builds R1 from them")
     args = ap.parse_args()
     result_dir = make_result_dir(args.out_dir)
     args.out = result_dir / Path(args.out).name
@@ -552,7 +662,9 @@ def main():
     _fbase.LOOSE_MATCH = (args.regime == "loose")
     print(f"\nR2/R3 site-matching rule: {args.match.upper()}  |  regime: {args.regime.upper()}")
     class_stoich = None
-    if args.r1_reference == "class-stoich":
+    if args.candidates:
+        print(f"Candidates: clean single-anion list {args.candidates}")
+    elif args.r1_reference == "class-stoich":
         class_stoich = load_class_stoich_reference(args.class_stoich_reference)
         print(f"R1 reference: class-specific stoichiometries from {args.class_stoich_reference}")
     else:
@@ -561,23 +673,33 @@ def main():
     if args.validate and not run_validation():
         sys.exit("ABORT: experimental validation failed - MP numbers would not be trustworthy.")
 
-    load_ox_cache(args.ox_cache)
-    input_path = args.parquet
-    print(f"\nLoading MP compositions from {input_path} ...")
-    t0 = time.time()
-    tern = load_ternaries(args.parquet, args.max_rows, cache_path=args.ox_cache)
-    n_ox = sum(1 for t in tern if t["ox"] is not None)
-    print(f"  {len(tern)} ternaries; oxidation states for {n_ox} "
-          f"({100*n_ox/max(len(tern),1):.1f}%) in {time.time()-t0:.0f}s "
-          f"[{_OX_TIMEOUTS} timed out at {_OX_TIMEOUT_S}s, "
-          f"{_OX_SKIPPED_BIG} skipped >{_OX_MAX_ATOMS} atoms]")
+    if args.candidates:
+        tern = load_clean_candidates(args.candidates, args.max_rows)
+        clean_all = tern if args.max_rows is None else load_clean_candidates(args.candidates)
+        if args.r1_reference == "class-stoich":
+            class_stoich = clean_class_stoich_reference(clean_all)
+            print("R1 reference: class-specific stoichiometries of clean ICSD-positive formulas")
+    else:
+        load_ox_cache(args.ox_cache)
+        input_path = args.parquet
+        print(f"\nLoading MP compositions from {input_path} ...")
+        t0 = time.time()
+        tern = load_ternaries(args.parquet, args.max_rows, cache_path=args.ox_cache)
+        n_ox = sum(1 for t in tern if t["ox"] is not None)
+        print(f"  {len(tern)} ternaries; oxidation states for {n_ox} "
+              f"({100*n_ox/max(len(tern),1):.1f}%) in {time.time()-t0:.0f}s "
+              f"[{_OX_TIMEOUTS} timed out at {_OX_TIMEOUT_S}s, "
+              f"{_OX_SKIPPED_BIG} skipped >{_OX_MAX_ATOMS} atoms]")
 
     base = sum(1 for t in tern if t["icsd"]) / max(len(tern), 1)
     print(f"  ternary ICSD base rate: {100*base:.2f}%")
 
     # Evaluate the full MP population, but construct R2/R3 analog pools from
     # the ICSD-positive polymorph database rather than from the candidates.
-    reference_records = load_json_ternaries(args.json_dir)
+    if args.candidates:
+        reference_records = load_clean_references(args.json_dir, clean_all)
+    else:
+        reference_records = load_json_ternaries(args.json_dir)
     pools = build_class_references(reference_records)
     print("  R2/R3 references: ICSD-positive polymorph JSON database")
     print("  per-class ICSD-positive reference pool sizes:",
@@ -616,12 +738,14 @@ def main():
     with open(args.out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["composition", "chem_class", "icsd_positive", "energy_above_hull",
-                    "ox_A", "ox_B", "ox_X", "pass_R1", "pass_R2", "pass_R3", "pass_R1R2R3"])
+                    "ox_A", "ox_B", "ox_X", "pass_R1", "pass_R2", "pass_R3", "pass_R1R2R3",
+                    "formula_pretty"])
         for t in tern:
             ox = t["ox"] or {}
             w.writerow([t["composition"], t["chem_class"], int(t["icsd"]), t["ehull"],
                         ox.get("A", ""), ox.get("B", ""), ox.get("X", ""),
-                        _i(t["R1"]), _i(t["R2"]), _i(t["R3"]), _i(t["R123"])])
+                        _i(t["R1"]), _i(t["R2"]), _i(t["R3"]), _i(t["R123"]),
+                        t.get("formula_pretty", t["composition"])])
     print(f"\nWrote per-row evaluation table: {args.out}")
     if not args.skip_figures:
         figure_script = HERE / "analysis_scripts" / "fig4_redraw.py"

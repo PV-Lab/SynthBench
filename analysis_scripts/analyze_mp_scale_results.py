@@ -53,22 +53,22 @@ def calculate_metrics(data, filter_key, base_rate):
             'f1': 0.0,
             'enrichment': 0.0
         }
-
+    
     # Calculate metrics
     retained = [d for d in evaluated if d[filter_key]]
     true_positives = [d for d in retained if d['icsd_positive']]
     total_positives = [d for d in evaluated if d['icsd_positive']]
-
+    
     n_eval = len(evaluated)
     n_ret = len(retained)
     n_tp = len(true_positives)
     n_pos = len(total_positives)
-
+    
     precision = n_tp / n_ret if n_ret > 0 else 0.0
     recall = n_tp / n_pos if n_pos > 0 else 0.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
     enrichment = precision / base_rate if base_rate > 0 else 0.0
-
+    
     return {
         'evaluated': n_eval,
         'retained': n_ret,
@@ -83,7 +83,7 @@ def calculate_metrics(data, filter_key, base_rate):
 
 def generate_report(data, csv_path, ehull_threshold=None, output_path=None):
     """Generate markdown analysis report."""
-
+    
     # Apply energy hull filter if specified
     if ehull_threshold is not None:
         data_filtered = [d for d in data if d['energy_above_hull'] <= ehull_threshold]
@@ -91,12 +91,12 @@ def generate_report(data, csv_path, ehull_threshold=None, output_path=None):
     else:
         data_filtered = data
         ehull_note = ""
-
+    
     # Calculate base rate (ICSD positive rate)
     n_total = len(data_filtered)
     n_icsd = sum(1 for d in data_filtered if d['icsd_positive'])
     base_rate = n_icsd / n_total if n_total > 0 else 0.0
-
+    
     # Calculate baseline (no filter)
     baseline = {
         'evaluated': n_total,
@@ -107,13 +107,13 @@ def generate_report(data, csv_path, ehull_threshold=None, output_path=None):
         'f1': 2 * base_rate / (base_rate + 1.0),
         'enrichment': 1.0
     }
-
+    
     # Calculate metrics for each filter
     r1_metrics = calculate_metrics(data_filtered, 'pass_R1', base_rate)
     r2_metrics = calculate_metrics(data_filtered, 'pass_R2', base_rate)
     r3_metrics = calculate_metrics(data_filtered, 'pass_R3', base_rate)
     r123_metrics = calculate_metrics(data_filtered, 'pass_R1R2R3', base_rate)
-
+    
     # Calculate per-class metrics
     classes = sorted(set(d['chem_class'] for d in data_filtered))
     class_metrics = {}
@@ -122,7 +122,7 @@ def generate_report(data, csv_path, ehull_threshold=None, output_path=None):
         n_cls_total = len(class_data)
         n_cls_icsd = sum(1 for d in class_data if d['icsd_positive'])
         cls_base_rate = n_cls_icsd / n_cls_total if n_cls_total > 0 else 0.0
-
+        
         class_metrics[cls] = {
             'base_rate': cls_base_rate,
             'total': n_cls_total,
@@ -132,10 +132,10 @@ def generate_report(data, csv_path, ehull_threshold=None, output_path=None):
             'R3': calculate_metrics(class_data, 'pass_R3', cls_base_rate),
             'R1R2R3': calculate_metrics(class_data, 'pass_R1R2R3', cls_base_rate),
         }
-
+    
     # Generate markdown report
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
+    
     report = f"""# Materials Project Scale Analysis{ehull_note}
 
 **Generated:** {timestamp}
@@ -174,7 +174,7 @@ This analysis evaluates synthesis prediction filters (R1, R2, R3) on {n_total:,}
 ## Per-Chemistry-Class Analysis
 
 """
-
+    
     for cls in classes:
         cm = class_metrics[cls]
         report += f"""### {cls.replace('_', ' ').title()}
@@ -189,33 +189,33 @@ This analysis evaluates synthesis prediction filters (R1, R2, R3) on {n_total:,}
 | R1∩R2∩R3 | {cm['R1R2R3']['evaluated']:,} | {cm['R1R2R3']['retained']:,} | {cm['R1R2R3']['true_positives']:,} | {cm['R1R2R3']['precision']:.3f} | {cm['R1R2R3']['enrichment']:.2f} |
 
 """
-
+    
     # Coverage statistics
     n_with_ox = sum(1 for d in data_filtered if d['ox_A'] != '')
     n_r2_eval = sum(1 for d in data_filtered if d['pass_R2'] is not None)
     n_r3_eval = sum(1 for d in data_filtered if d['pass_R3'] is not None)
-
+    
     report += f"""## Coverage and Oxidation State Statistics
 
 - Compounds with oxidation states: {n_with_ox:,} ({100*n_with_ox/n_total:.1f}%)
 - Compounds evaluated by R2: {n_r2_eval:,} ({100*n_r2_eval/n_total:.1f}%)
 - Compounds evaluated by R3: {n_r3_eval:,} ({100*n_r3_eval/n_total:.1f}%)
 
-**Note:** R2 and R3 require oxidation state assignments, so their coverage is limited to compounds
+**Note:** R2 and R3 require oxidation state assignments, so their coverage is limited to compounds 
 where pymatgen's oxi_state_guesses() succeeded.
 
 ## Key Insights
 
-1. **Enrichment over baseline:** The combined R1∩R2∩R3 filter achieves {r123_metrics['enrichment']:.2f}× enrichment
+1. **Enrichment over baseline:** The combined R1∩R2∩R3 filter achieves {r123_metrics['enrichment']:.2f}× enrichment 
    over the baseline ICSD-positive rate of {100*base_rate:.2f}%.
 
-2. **Filter coverage:** R1 (stoichiometry) evaluates all compounds, while R2 and R3 are limited to
+2. **Filter coverage:** R1 (stoichiometry) evaluates all compounds, while R2 and R3 are limited to 
    ~{100*n_r2_eval/n_total:.0f}% with successful oxidation state assignments.
 
-3. **Precision vs. Recall tradeoff:** R1∩R2∩R3 retains {r123_metrics['retained']:,} compounds
+3. **Precision vs. Recall tradeoff:** R1∩R2∩R3 retains {r123_metrics['retained']:,} compounds 
    ({100*r123_metrics['retained']/r123_metrics['evaluated']:.1f}% of evaluated) with {100*r123_metrics['precision']:.1f}% precision.
 
-4. **Chemistry class variation:** Enrichment factors vary significantly by chemistry class,
+4. **Chemistry class variation:** Enrichment factors vary significantly by chemistry class, 
    reflecting different structural constraints and data availability.
 
 ---
@@ -223,7 +223,7 @@ where pymatgen's oxi_state_guesses() succeeded.
 **Analysis generated:** {timestamp}
 **Script:** analyze_mp_scale_results.py
 """
-
+    
     if output_path:
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(report)
@@ -240,15 +240,15 @@ def main():
     parser.add_argument('--ehull', type=float, default=None,
                         help='Filter to compounds with energy_above_hull <= threshold (eV/atom)')
     args = parser.parse_args()
-
+    
     print(f"Loading data from {args.csv}...")
     data = load_mp_results(args.csv)
     print(f"Loaded {len(data):,} compounds")
-
+    
     if args.ehull is not None:
         n_filtered = sum(1 for d in data if d['energy_above_hull'] <= args.ehull)
         print(f"Filtering to E_hull <= {args.ehull}: {n_filtered:,} compounds")
-
+    
     print("\nGenerating analysis report...")
     generate_report(data, args.csv, args.ehull, args.out)
     print("Done!")

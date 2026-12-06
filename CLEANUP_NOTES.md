@@ -23,6 +23,17 @@ workspace were left untouched.
   root; routed generated evaluation outputs to `output_data/`. Filter-consumed
   datasets and references remain in `data/`.
 
+- 2026-12-06: merged the ionic radius tables into one, `data/ionic_radii.csv`, with a
+  `source` and `reference` for every row: Shannon (1976) via the Imperial College
+  database, plus Sn2+ (CN 3, 4, 6, 8, 12) from J. Phys. Chem. Solids 171, 110992
+  (2022). `compare_shannon_table.py` now only audits the table and writes its
+  download to `output_data/`. The superseded `shannon_radii_abulafia.csv`,
+  `shannon_radii_supplement.csv` and the unused, unsourced `shannon_ionic_radii.csv`
+  were deleted on 2026-12-06 with the rest of `review_unused/`.
+- 2026-12-06: `run_experimental.py` defaults to `--reference icsd-db`, the
+  database-scale ICSD reference used by `run_mp_scale_extended.py`. LITmp_AlkPnX
+  remains available; its formulas for all 44 fluorides read "R" instead of "F".
+
 ## Retained Intentionally
 
 - Legacy and redraw figure scripts remain separate command-line tools because
@@ -34,8 +45,9 @@ workspace were left untouched.
   its ChemEnv/CrystalNN calculation helpers; the recommended workflow uses the
   separate downloader and resumable analyzer.
 - Historical reference tables remain for reproducibility and comparison.
-- Moved the one-off 50-compound test parquet, raw cache, and analyzed JSONs to
-  `review_unused/test_artifacts/`; nothing was deleted.
+- The one-off 50-compound test parquet, raw cache and analyzed JSONs were first
+  moved to `review_unused/test_artifacts/`, then deleted on 2026-12-06 with the
+  rest of that folder.
 - The raw MP structure cache and derived polymorph JSON are local/regenerable
   data; Git ignores them to avoid committing multi-gigabyte generated files.
 

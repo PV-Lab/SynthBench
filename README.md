@@ -14,7 +14,6 @@ synthbench/
 |-- data/                             # Filter inputs and reusable reference datasets
 |-- output_data/                      # Generated evaluation tables, reports, and figures
 |   `-- README.md
-|-- review_unused/                    # Quarantined test artifacts for review
 |-- synthbench/                       # Importable R1-R6 filter library
 |-- tests/                            # Filter and regression tests
 |-- run_experimental.py               # Experimental retrospective runner
@@ -35,7 +34,6 @@ synthbench/
 | `data/` | Inputs consumed by filters and workflows: candidate parquet, reference tables, and (locally generated) polymorph JSON references. |
 | `output_data/` | Generated experimental and MP-scale CSVs, reports, figures, and audit outputs. Generated files are ignored by Git; the folder README is tracked. |
 | `tests/` | Automated unit, behavior, and pinned-result tests. |
-| `review_unused/` | One-off test artifacts retained for review, not production inputs. See its README. |
 
 ### Root Files
 
@@ -70,8 +68,8 @@ Filter inputs and reusable reference datasets live in `data/`. Generated does no
 | `data/mp_with_icsd_labels_20260110_cleaned.parquet` | MP-scale candidate population and ICSD ground-truth labels; also polymorph download input | Materials Project snapshot prepared for this project. It is a local input and is not rebuilt by the filter code. |
 | `data/class_stoich_reference_formula_order.csv` | Default MP-scale R1 reference | Build from the cleaned parquet with `python analysis_scripts/build_class_stoich_reference.py --parquet data/mp_with_icsd_labels_20260110_cleaned.parquet --out data/class_stoich_reference_formula_order.csv`. This is a class-specific ICSD-positive stoichiometry reference. |
 | `data/icsd_polymorph_reference_json_v2/` | Default MP-scale R2/R3 reference pool; contains ICSD-positive formula records with polymorph-level coordination | Generate locally with the downloader and analyzer in `coordination_number_calculator/`. The data are large and are not included in Git. See that folder's README for API-key setup, cache, bounds, and resume behavior. |
-| `data/shannon_radii_abulafia.csv` | Shannon ionic radius lookups for R2 and R4-R6 | Checked-in tabulation of Shannon ionic radii sourced from the Imperial College Shannon database. To refresh/audit it, run `python analysis_scripts/compare_shannon_table.py`; this requires network access and writes a comparison report under `output_data/`. |
-| `data/LITmp_AlkPnX.csv` | Default experimental R2/R3 reference; optional legacy R1 reference in MP-scale mode | Canonical 102-compound reference. Rebuild from an appropriate MP snapshot with `python analysis_scripts/build_LITmp_AlkPnX.py --mp-snapshot PATH_TO_MP_PARQUET --out data/LITmp_AlkPnX.csv`. |
+| `data/ionic_radii.csv` | The only ionic radius table: R2 and R4-R6 in every runner, via `synthbench/filters/data_tables.py` | One row per ion and coordination number, each with a `source` link and a `reference` citation. Shannon (1976) values come from the [Imperial College database](http://abulafia.mt.ic.ac.uk/shannon/radius.php). Ions Shannon does not list come from the literature: Sn²⁺ at CN 3, 4, 6, 8, 12 from J. Phys. Chem. Solids 171, 110992 (2022) ([doi:10.1016/j.jpcs.2022.110992](https://doi.org/10.1016/j.jpcs.2022.110992)). Add new values as rows with their source. `python analysis_scripts/compare_shannon_table.py` (network access needed) audits the Shannon rows against a fresh download and writes the download and a comparison to `output_data/`; it never edits this file. |
+| `data/LITmp_AlkPnX.csv` | Legacy reference, not used by the pipeline: optional `run_experimental.py --reference LITmp_AlkPnX` and `run_mp_scale.py --r1-reference litmp`. Its 44 fluoride formulas read "R" instead of "F". | Canonical 102-compound reference. Rebuild from an appropriate MP snapshot with `python analysis_scripts/build_LITmp_AlkPnX.py --mp-snapshot PATH_TO_MP_PARQUET --out data/LITmp_AlkPnX.csv`. |
 | `LIT78` in `synthbench/datasets.py` | Optional legacy experimental reference (`--reference LIT78`) | Embedded legacy reference data; no generation step. |
 | `EXP41` in `synthbench/datasets.py` | Experimental retrospective candidates and observed outcomes | Embedded experimental dataset; no generation step. |
 | `data/class_stoich_reference.csv`, `data/class_stoich_reference_ABC*.csv`, `data/icsd_compound_reference_ABC*.csv`, and `data/coordination_reference_*.csv` | Legacy comparisons, coordination studies, or generic reference construction | Historical/alternative tables. They are not the default MP-scale R1/R2/R3 references unless an explicit command selects them. Regenerate only for the corresponding comparison or builder workflow. |
@@ -80,18 +78,18 @@ The polymorph JSON database and raw MP structure cache are local regenerated dat
 
 ## Experimental Retrospective
 
-Run the 41-compound leave-one-out analysis with the canonical LITmp reference:
+Run the 41-compound leave-one-out analysis:
 
 ```powershell
-python run_experimental.py --reference LITmp_AlkPnX --out-dir output_data/exp41_LITmp
+python run_experimental.py
 ```
 
-The `--reference LIT78` option selects the embedded legacy reference. `--skip-analysis` writes the result CSVs without the automatic Markdown summary and Figure 3 redraw.
+R1-R3 use the same reference and rules as the database-scale evaluation (`run_mp_scale_extended.py`): the ICSD-positive halides of `data/extended_ternaries.csv`, one reference per polymorph with its coordination numbers from `data/icsd_polymorph_reference_json_v2/`, and the strict site-based rules of `synthbench/filters/site_based.py`. Each compound's own formula is left out of every reference. R4-R6 use fixed thresholds and no references. `--skip-analysis` writes the result CSVs without the automatic Markdown summary and Figure 3 redraw. The older `--reference LITmp_AlkPnX` and `--reference LIT78` pools remain available but are no longer used by the pipeline.
 
-Default outputs in `output_data/exp41_LITmp/`:
+Default outputs in `output_data/exp41_icsddb/`:
 
-- `exp41_LITmp_LOO_all_HR.csv`: all seven HR settings for all 41 experimental compounds.
-- `exp41_LITmp_LOO_HR10pct.csv`: the HR=10% subset used for the summary.
+- `exp41_icsddb_LOO_all_HR.csv`: all seven HR settings for all 41 experimental compounds.
+- `exp41_icsddb_LOO_HR10pct.csv`: the HR=10% subset used for the summary.
 - `experimental_results_analysis.md`: summary of filter performance.
 - `Figure3_redraw.pdf` and `Figure3_redraw.png`: experimental retrospective figure.
 

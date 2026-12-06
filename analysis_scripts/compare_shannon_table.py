@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Download the Imperial Shannon table and compare it with SynthBench's table."""
+"""Download the Imperial Shannon table and audit the Shannon rows of data/ionic_radii.csv.
+
+Only rows whose source is the Imperial database are compared; literature values for
+ions Shannon does not list (e.g. Sn2+) are reported separately. The project table is
+never modified: the fresh download is written to output_data/ for inspection.
+"""
 from __future__ import annotations
 
 import csv
@@ -13,12 +18,9 @@ import sys
 URL = "http://abulafia.mt.ic.ac.uk/shannon/radius.php"
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
-SOURCE_OUT = PROJECT_ROOT / "data" / "shannon_radii_abulafia.csv"
+LOCAL_TABLE = PROJECT_ROOT / "data" / "ionic_radii.csv"
+SOURCE_OUT = PROJECT_ROOT / "output_data" / "shannon_radii_download.csv"
 DIFF_OUT = PROJECT_ROOT / "output_data" / "shannon_radii_comparison.csv"
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
-from synthbench.filters.data_tables import SHANNON
 
 ROMAN_CN = {
     "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6,
@@ -129,7 +131,21 @@ def fetch_source_rows():
 
 
 def load_local_table():
-    return SHANNON
+    """Shannon rows of the project table (first row per key, as the loader does),
+    plus the rows that come from other sources."""
+    with LOCAL_TABLE.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    rows.sort(key=lambda row: (row["element"], int(row["charge"]),
+                               int(row["coordination_number"]),
+                               row.get("spin_state") != "High Spin"))
+    shannon, other = {}, []
+    for row in rows:
+        if row["source"] != URL:
+            other.append(row)
+            continue
+        key = (row["element"], int(row["charge"]), int(row["coordination_number"]))
+        shannon.setdefault(key, float(row["ionic_radius_A"]))
+    return shannon, other
 
 
 def compare(source_rows, local):
@@ -165,7 +181,7 @@ def compare(source_rows, local):
 
 def main():
     source_rows = fetch_source_rows()
-    local = load_local_table()
+    local, other = load_local_table()
     comparison = compare(source_rows, local)
     SOURCE_OUT.parent.mkdir(parents=True, exist_ok=True)
     DIFF_OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -181,9 +197,13 @@ def main():
     for row in comparison:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
     print(f"Downloaded source rows: {len(source_rows)}")
-    print(f"Local SHANNON entries: {len(local)}")
+    print(f"Shannon rows in {LOCAL_TABLE.name}: {len(local)}")
     print(f"Union keys compared: {len(comparison)}")
     print("Comparison counts:", counts)
+    print(f"Rows from other sources, not compared: {len(other)}")
+    for row in other:
+        print(f"  {row['element']}{row['charge']:+} CN {row['coordination_number']}: "
+              f"{row['ionic_radius_A']} A  ({row['source']})")
     print(f"Wrote {SOURCE_OUT}")
     print(f"Wrote {DIFF_OUT}")
 

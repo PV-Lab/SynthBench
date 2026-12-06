@@ -58,7 +58,7 @@ flowchart TD
         IN3[Existing structure cache and atom-count limits]
     end
     subgraph REF[Reference files and code]
-        RF1[data/shannon_radii_abulafia.csv]
+        RF1[data/ionic_radii.csv]
         RF2[coordination_number_calculator/build_polymorph_reference.py]
     end
     subgraph OUT[Outputs]
@@ -116,7 +116,7 @@ flowchart TD
     end
     subgraph REF[Reference files]
         RF1[data/icsd_polymorph_reference_json_v2 formula records]
-        RF2[data/shannon_radii_abulafia.csv]
+        RF2[data/ionic_radii.csv]
     end
     subgraph OUT[Outputs]
         OUT1[Per-polymorph R2 result]
@@ -206,7 +206,7 @@ flowchart TD
     subgraph REF[Reference files]
         RF1[data/icsd_polymorph_reference_json_v2 in MP-scale]
         RF2[data/LITmp_AlkPnX.csv in experimental workflow]
-        RF3[data/shannon_radii_abulafia.csv]
+        RF3[data/ionic_radii.csv]
     end
     subgraph OUT[Outputs]
         OUT1[R2 FilterResult with candidate radii and site comparisons]
@@ -295,7 +295,7 @@ flowchart TD
         IN1[Candidate formula, oxidation states, optional B/X CNs]
     end
     subgraph REF[Reference data]
-        RF1[data/shannon_radii_abulafia.csv]
+        RF1[data/ionic_radii.csv]
         RF2[Fixed bounds 0.414 and 0.732 in r4_octahedral_factor.py]
     end
     subgraph OUT[Outputs]
@@ -335,7 +335,7 @@ flowchart TD
         IN1[Candidate formula, oxidation states, optional A/B/X CNs]
     end
     subgraph REF[Reference data]
-        RF1[data/shannon_radii_abulafia.csv]
+        RF1[data/ionic_radii.csv]
         RF2[Fixed bounds 0.80 and 1.00 in r5_goldschmidt.py]
     end
     subgraph OUT[Outputs]
@@ -379,7 +379,7 @@ flowchart TD
         IN1[Candidate formula, oxidation states, optional A/B/X CNs]
     end
     subgraph REF[Reference data]
-        RF1[data/shannon_radii_abulafia.csv]
+        RF1[data/ionic_radii.csv]
         RF2[CALIBRATED_AX and tau cutoff 4.18 in r6_bartel_tau.py]
     end
     subgraph OUT[Outputs]
@@ -413,7 +413,7 @@ flowchart TD
         RF1[data/class_stoich_reference_formula_order.csv default R1]
         RF2[data/LITmp_AlkPnX.csv optional legacy R1 via --r1-reference litmp]
         RF3[ICSD-positive ternary polymorph JSONs with oxidation-state guesses, grouped by class]
-        RF4[data/shannon_radii_abulafia.csv used by R2]
+        RF4[data/ionic_radii.csv used by R2]
         RF5[Pauling EN values in synthbench/filters/data_tables.py used by R3]
     end
 
@@ -423,7 +423,7 @@ flowchart TD
         C[Assign one of seven chemistry classes]
         D[Get or compute oxidation-state guesses]
         E[Load ICSD-positive ternary references with oxidation-state guesses; no positive-B-charge gate]
-        F[Apply leave-one-formula-out to R2/R3 references]
+        F[Apply leave-one-formula-out to R1, R2 and R3 references]
         G{Oxidation-state guess available?}
         H[R1: exact stoichiometry match against selected R1 reference]
         I[R2: Shannon radii by A/B/X site]
